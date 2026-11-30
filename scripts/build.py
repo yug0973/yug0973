@@ -1,4 +1,4 @@
-"""Builds the profile's still images (assets/*.svg): a specimen sheet.
+"""Builds the profile's drawn images (assets/sheet-*.svg): the arsenal and the footer.
 
 One sculpted chrome star on black, annotated like a lab plate. The type is
 plain white; chrome is kept for the object. Nothing moves. Every word is
@@ -164,18 +164,6 @@ def star(uid, cx, cy, R, rot=0.0, waist=.13, pinch=.30, sheen=True, delay=0.0):
     return "".join(defs), "".join(body) + "".join(ridges) + light_pass + glint
 
 
-def orbit(cx, cy, rx, ry, rot, half):
-    """Half a thin chrome ring: 'back' runs behind the star, 'front' across it."""
-    sweep = "0" if half == "back" else "1"
-    d = f"M{cx - rx} {cy}A{rx} {ry} 0 0 {sweep} {cx + rx} {cy}"
-    if half == "back":
-        return f'<g transform="rotate({rot} {cx} {cy})"><path d="{d}" fill="none" stroke="#55595f" stroke-width="2"/></g>'
-    return (f'<g transform="rotate({rot} {cx} {cy})"><path d="{d}" fill="none" stroke="#2a2c30" stroke-width="3.4"/>'
-            f'<path d="{d}" fill="none" stroke="#c9cdd3" stroke-width="1.6"/>'
-            f'<path d="{d}" fill="none" stroke="#fff" stroke-width=".6" transform="translate(0 -.8)"/>'
-            f'<path class="comet" d="{d}" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></g>')
-
-
 # ------------------------------------------------------------------ the sheet
 
 def stars(seed, w, h, n, keep_out=()):
@@ -244,65 +232,7 @@ def grid(uid, x0, x1, top, bottom, vx, rows=7, cols=26):
     return defs, body
 
 
-def callout(px, py, ex, ey, lx, num, title, line, anchor="start", delay=0.0):
-    """A leader from a point on the object to its label."""
-    tx = lx + (10 if anchor == "start" else -10)
-    dot = f'<circle cx="{px}" cy="{py}" r="2.4" fill="#fff"/>'
-    ring = f'<circle cx="{px}" cy="{py}" r="6" fill="none" stroke="#fff" stroke-width=".6" opacity=".6"/>'
-    lead = (f'<path class="draw" style="animation-delay:{delay + .2:.2f}s" d="M{px} {py}L{ex} {ey}H{lx}" '
-            f'fill="none" stroke="#fff" stroke-width=".7" opacity=".55"/>')
-    words = (mono(num, tx, ey - 9, DIM, anchor, 10.5, 1.4) + t(BOLD, title, 15, tx, ey + 14, WHITE, anchor, 3)
-             + mono(line, tx, ey + 32, SOFT, anchor, 11.5, .5))
-    return anim("fade", dot, delay) + anim("pulse", ring, delay) + lead + anim("rise", words, delay + 1.1)
-
-
 # ------------------------------------------------------------------ images
-
-def header():
-    W, H = 1200, 620
-    cx, cy, R = 745, 296, 176
-    sdefs, sbody = star("hs", cx, cy, R, rot=-4, waist=.2, pinch=.18)
-    s2d, s2b = star("hs2", 1112, 506, 22, rot=45, waist=.2, pinch=.2)
-    gdefs, gbody = grid("h", 430, 1170, 470, 552, cx)
-    defs = sdefs + s2d + gdefs + (
-        '<radialGradient id="hpool"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>')
-    b = [stars(973, W, H, 150, keep_out=[(40, 100, 500, 480), (500, 50, 1180, 560), (0, 560, 1200, 620)])]
-    b.append(reg(32, 32) + reg(W - 32, 32) + reg(32, H - 32) + reg(W - 32, H - 32))
-    b.append(mono("SPECIMEN Nº 0973", 64, 70)
-             + mono("GITHUB.COM/YUG0973", 1136, 70, DIM, "end"))
-    b.append(rule(64, 1136, 88, ticks=24, o=.2))
-    # the floor and the star standing on it
-    b.append(gbody)
-    b.append(f'<ellipse cx="{cx}" cy="482" rx="230" ry="16" fill="url(#hpool)"/>')
-    dial = [f'<circle cx="{cx}" cy="{cy}" r="232" fill="none" stroke="#fff" stroke-width=".6" opacity=".22" stroke-dasharray="1.5 5"/>']
-    for k in range(72):  # a dial round the specimen, turning slowly
-        a = math.radians(k * 5)
-        r0 = 232 if k % 6 else 224
-        dial.append(f'<path d="M{cx + r0 * math.cos(a):.1f} {cy + r0 * math.sin(a):.1f}L{cx + 238 * math.cos(a):.1f} {cy + 238 * math.sin(a):.1f}" '
-                    f'stroke="#fff" stroke-width=".6" opacity="{.45 if k % 6 == 0 else .2}"/>')
-    b.append(anim("fade", anim("spin", "".join(dial), 0, 90, (cx, cy)), .3))
-    b.append(anim("fade", orbit(cx, cy, 252, 52, -16, "back") + sbody + orbit(cx, cy, 252, 52, -16, "front"), .1))
-    b.append(anim("spin", s2b, 0, 40, (1112, 506)))
-    b.append(callout(cx + 46, cy - 72, 960, 150, 975, "01", "FRONTEND", "react · html · css · js", delay=.7))
-    b.append(callout(cx + R - 10, cy - 2, 960, 296, 975, "02", "BACKEND", "node.js · java · python", delay=1.0))
-    b.append(callout(cx + 24, cy + 118, 960, 430, 975, "03", "AI / ML", "teaching both to think", delay=1.3))
-    # the maker
-    b.append(anim("rise", t(THIN, "YUG", 212, 54, 318, WHITE, ls=10), 0))
-    b.append(anim("rise", t(BOLD, "FULL-STACK DEVELOPER", 20, 64, 366, WHITE, ls=6.5), .2))
-    b.append(anim("rise", t(THIN, "Interfaces that feel fast.", 17, 64, 404, SOFT, ls=.6)
-                  + t(THIN, "Backends that never blink.", 17, 64, 428, SOFT, ls=.6), .35))
-    b.append(anim("pulse", f'<circle cx="68" cy="467" r="3.4" fill="{LIME}"/>', 0, 2.4)
-             + anim("rise", mono("ONLINE", 80, 471, SOFT, ls=2.2)
-                    + mono("NOW LEARNING  SYSTEM DESIGN · MACHINE LEARNING", 168, 471, DIM, ls=1.2), .5))
-    # the label strip
-    b.append(rule(64, 1136, 566, o=.2))
-    b.append(mono("JAVA / PYTHON / NODE.JS / REACT / AI-ML", 64, 592, SOFT))
-    b.append(barcode(973, 868, 579, 200, 18) + mono("0973", 1136, 592, DIM, "end"))
-    return svg(W, H, "Yug, full-stack developer",
-               "A specimen sheet: the name YUG in thin white type beside one chrome four-pointed star standing on a wireframe floor, "
-               "annotated with frontend (React, HTML, CSS, JavaScript), backend (Node.js, Java, Python) and AI/ML. Now learning system design and machine learning.",
-               "\n".join(b), defs)
-
 
 ARSENAL = [
     ("INTERFACE", ["HTML", "CSS", "JAVASCRIPT", "TYPESCRIPT", "REACT", "NEXT.JS", "TAILWIND", "FIGMA"]),
@@ -345,38 +275,6 @@ def arsenal():
                "\n".join(b), defs)
 
 
-def wrap(face, s, size, width, ls=0.0):
-    lines, cur = [], ""
-    for word in s.split():
-        trial = f"{cur} {word}".strip()
-        if face.width(trial, size, ls) > width and cur:
-            lines, cur = lines + [cur], word
-        else:
-            cur = trial
-    return lines + [cur]
-
-
-def project(n, name, desc, lang):
-    W, H = 400, 260
-    d, s = star(f"p{n}", 338, 74, 30, rot=[0, 45, 22][n - 1], waist=.2, pinch=.2)
-    b = [reg(16, 16, 5) + reg(W - 16, 16, 5) + reg(16, H - 16, 5) + reg(W - 16, H - 16, 5)]
-    b.append(anim("spin-r", '<circle cx="338" cy="74" r="40" fill="none" stroke="#fff" stroke-width=".6" opacity=".3" stroke-dasharray="1.5 4"/>',
-                  0, 40, (338, 74)) + anim("spin", s, 0, 30, (338, 74)))
-    b.append(mono(f"FIG. 03.{n}", 36, 50, DIM, size=10.5))
-    size = 30
-    while COND.width(name, size, 2) > 260:
-        size -= 1
-    b.append(anim("rise", t(COND, name, size, 36, 104, WHITE, ls=2), .1 + n * .15))
-    y, lines = 142, []
-    for line in wrap(THIN, desc, 15.5, 328, .3):
-        lines.append(t(THIN, line, 15.5, 36, y, SOFT, ls=.3))
-        y += 23
-    b.append(anim("rise", "".join(lines), .3 + n * .15))
-    b.append(rule(36, 364, 214, o=.18))
-    b.append(mono(lang, 36, 236, SOFT, size=10.5) + barcode(n * 97, 250, 226, 114, 12))
-    return svg(W, H, name, f"{name}: {desc} Built with {lang.title()}.", "\n".join(b), d)
-
-
 def footer():
     W, H = 1200, 200
     d, s = star("fs", 600, 70, 30, rot=0, waist=.2, pinch=.2)
@@ -389,30 +287,9 @@ def footer():
     return svg(W, H, "End of file", "A small chrome star above a wireframe floor. End of file, Yug, 0973.", "\n".join(b), d + gdefs)
 
 
-PROJECTS = [
-    ("AUTOSP", "Landing page: verified fixes for what your scanner finds.", "TYPESCRIPT"),
-    ("SMARTDEMAND", "AI-powered demand forecasting and production planning, built with Next.js, Python and machine learning.", "TYPESCRIPT"),
-    ("EXPENSE TRACKER", "A Flutter finance app that tracks expenses and savings, and works out the money you can really spend.", "DART"),
-]
-
-
 def main():
-    for old in OUT.glob("chrome-*.svg"):
-        old.unlink()
-    files = {"sheet-header.svg": header(), "sheet-arsenal.svg": arsenal(), "sheet-footer.svg": footer()}
-    for i, p in enumerate(PROJECTS, 1):
-        files[f"sheet-project-{i}.svg"] = project(i, *p)
-    # the calendar is redrawn every day by a GitHub Action that has no fonts,
-    # so it gets the mono glyphs as outlines, plus a finished star to place
-    glyphs = {}
-    for c in "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789 ·—/.:-,+":
-        g = MONO._g(c)
-        pen = SVGPathPen(MONO.glyphs, lambda v: f"{v:.0f}")
-        MONO.glyphs[g].draw(pen)
-        glyphs[c] = pen.getCommands()
-    sd, sb = star("cs", 0, 0, 16, rot=0, waist=.2, pinch=.2)
-    (OUT.parent / "scripts" / "sheet-parts.json").write_text(json.dumps(
-        {"upm": MONO.upm, "advance": MONO.hmtx[MONO._g("A")][0], "glyphs": glyphs, "star": [sd, sb], "motion": MOTION}), encoding="utf-8")
+    # the hero, the project cards and the contribution city are 3D renders: see render/
+    files = {"sheet-arsenal.svg": arsenal(), "sheet-footer.svg": footer()}
     for name, text in files.items():
         (OUT / name).write_text(text, encoding="utf-8")
         print(f"{name:24} {len(text) / 1024:6.1f} KB")

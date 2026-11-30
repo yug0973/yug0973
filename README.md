@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="assets/sheet-header.svg" width="100%" alt="YUG, full-stack developer: frontend (React, HTML, CSS, JavaScript), backend (Node.js, Java, Python) and AI/ML. Now learning system design and machine learning."/>
+<img src="assets/hero.webp" width="100%" alt="YUG, full-stack developer. A liquid-chrome four-pointed star turns inside a thin ring, with drops of metal riding it. Frontend: React, HTML, CSS, JavaScript. Backend: Node.js, Java, Python. AI/ML: teaching both to think. Now learning system design and machine learning."/>
 
 <br/>
 
@@ -8,15 +8,11 @@
 
 <br/>
 
-<a href="https://github.com/yug0973/autosp-proving-ground"><img src="assets/sheet-project-1.svg" width="32%" alt="AUTOSP: landing page, verified fixes for what your scanner finds. TypeScript."/></a> <a href="https://github.com/yug0973/SmartDemand"><img src="assets/sheet-project-2.svg" width="32%" alt="SmartDemand: AI-powered demand forecasting and production planning. TypeScript."/></a> <a href="https://github.com/yug0973/Expense-Tracker-App"><img src="assets/sheet-project-3.svg" width="32%" alt="Expense Tracker: a Flutter finance app. Dart."/></a>
+<a href="https://github.com/yug0973/autosp-proving-ground"><img src="assets/card-1.webp" width="32%" alt="AUTOSP: landing page, verified fixes for what your scanner finds. TypeScript."/></a> <a href="https://github.com/yug0973/SmartDemand"><img src="assets/card-2.webp" width="32%" alt="SmartDemand: AI-powered demand forecasting and production planning. TypeScript."/></a> <a href="https://github.com/yug0973/Expense-Tracker-App"><img src="assets/card-3.webp" width="32%" alt="Expense Tracker: a Flutter app that tracks expenses and savings. Dart."/></a>
 
 <br/><br/>
 
-<img src="assets/sheet-calendar.svg" width="100%" alt="Contribution calendar for the last year, redrawn every day."/>
-
-<br/><br/>
-
-<img height="165" src="https://github-readme-stats.vercel.app/api?username=yug0973&show_icons=true&hide_rank=true&hide_border=true&disable_animations=true&bg_color=000000&title_color=f2f3f5&icon_color=a3a8b0&text_color=a3a8b0&ring_color=f2f3f5" alt="GitHub stats"/>
+<img src="assets/city.webp" width="100%" alt="The last year of contributions as a city of chrome pillars on a black mirror, one pillar per day, rebuilt every day."/>
 
 <br/><br/>
 

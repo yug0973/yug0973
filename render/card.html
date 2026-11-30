@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- One project card, ?n=1..3. Rendered into assets/card-N.webp. -->
+<style>
+  @font-face { font-family: Bahn; src: local("Bahnschrift"); }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 400px; height: 260px; overflow: hidden; background: #000; color: #f2f3f5; font-family: Bahn, sans-serif; }
+  canvas { position: absolute; inset: 0; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; color: #6d727a; text-transform: uppercase; }
+  .fig { position: absolute; left: 30px; top: 30px; }
+  h1 { position: absolute; left: 30px; top: 58px; margin: 0; font-size: 30px; font-weight: 600; letter-spacing: 2px;
+       font-stretch: 75%; font-variation-settings: "wdth" 75, "wght" 600; }
+  p { position: absolute; left: 30px; top: 104px; width: 205px; margin: 0; font-size: 15px; line-height: 22px; color: #a3a8b0;
+      font-variation-settings: "wght" 300; letter-spacing: .2px; }
+  .foot { position: absolute; left: 30px; right: 30px; bottom: 22px; display: flex; justify-content: space-between; align-items: center;
+          border-top: 1px solid #ffffff2a; padding-top: 10px; }
+  .c { position: absolute; width: 10px; height: 10px; border-color: #ffffff55; border-style: solid; border-width: 0; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl" width="400" height="260"></canvas>
+  <i class="c" style="left:12px;top:12px;border-left-width:1px;border-top-width:1px"></i>
+  <i class="c" style="right:12px;top:12px;border-right-width:1px;border-top-width:1px"></i>
+  <i class="c" style="left:12px;bottom:12px;border-left-width:1px;border-bottom-width:1px"></i>
+  <i class="c" style="right:12px;bottom:12px;border-right-width:1px;border-bottom-width:1px"></i>
+  <div class="mono fig" id="fig"></div>
+  <h1 id="name"></h1>
+  <p id="desc"></p>
+  <div class="foot mono"><span id="lang" style="color:#a3a8b0"></span><svg id="bars" width="110" height="12"></svg></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { makeRenderer, studioEnv, chromeMaterial, mulberry, starfield } from "./chrome.js";
+
+const CARDS = {
+  1: { name: "AUTOSP", lang: "TypeScript", desc: "Landing page: verified fixes for what your scanner finds." },
+  2: { name: "SMARTDEMAND", lang: "TypeScript", desc: "AI-powered demand forecasting and production planning, built with Next.js, Python and ML." },
+  3: { name: "EXPENSE TRACKER", lang: "Dart", desc: "A Flutter app that tracks expenses and savings, and works out what you can really spend." },
+};
+const n = +new URLSearchParams(location.search).get("n") || 1;
+const card = CARDS[n];
+document.getElementById("fig").textContent = `FIG. 03.${n}`;
+document.getElementById("name").textContent = card.name;
+document.getElementById("desc").textContent = card.desc;
+document.getElementById("lang").textContent = card.lang;
+{ const rnd = mulberry(n * 97); let x = 0, h = ""; while (x < 110) { const w = [0.8, 0.8, 1.2, 1.6, 2.4][Math.floor(rnd() * 5)];
+    if (rnd() > .35) h += `<rect x="${x}" y="0" width="${w}" height="12" fill="#fff" opacity=".7"/>`; x += w + [0.8, 1.2, 1.6][Math.floor(rnd() * 3)]; }
+  document.getElementById("bars").innerHTML = h; }
+
+const W = 400, H = 260;
+const renderer = makeRenderer(document.getElementById("gl"), W, H, 0.85);
+const scene = new THREE.Scene();
+scene.environment = studioEnv(renderer);
+const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
+camera.position.set(0, 0, 10.5);
+camera.lookAt(0, 0, 0);
+camera.setViewOffset(W, H, -118, 14, W, H);   // the object sits to the right, clear of the words
+const stars = starfield(scene, n * 31, 160, [24, 14], -14);
+const chrome = chromeMaterial();
+const T = Math.PI * 2;
+
+let object, step;
+if (n === 1) {          // a knot: a closed loop of checks
+  const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.62, 0.2, 360, 64, 2, 3), chrome);
+  object = new THREE.Group(); object.add(knot);
+  step = (ph) => {   // the (2,3) knot repeats every third of a turn about its own axis
+    knot.rotation.z = T * ph / 3;
+    object.rotation.set(0.55 + 0.12 * Math.sin(T * ph), 0.35 * Math.sin(T * ph), 0.2);
+  };
+} else if (n === 2) {   // liquid metal that keeps changing shape
+  const g = new THREE.IcosahedronGeometry(0.95, 48);
+  const base = g.attributes.position.array.slice();
+  object = new THREE.Mesh(g, chrome);
+  const waves = [[2.6, 1.4, 0.4, 1, .17], [-1.2, 3.1, 1.3, 2, .12], [0.8, -1.6, 3.2, 1, .13], [3.6, 0.5, -2.4, 3, .07], [-2.9, -2.2, 1.8, 2, .06]];
+  step = (ph) => {
+    const p = g.attributes.position.array;
+    for (let i = 0; i < p.length; i += 3) {
+      const x = base[i], y = base[i + 1], z = base[i + 2];
+      let d = 1;
+      for (const [a, b, c, m, k] of waves) d += k * Math.sin(a * x + b * y + c * z + T * ph * m);
+      p[i] = x * d; p[i + 1] = y * d; p[i + 2] = z * d;
+    }
+    g.attributes.position.needsUpdate = true;
+    g.computeVertexNormals();
+    object.rotation.set(0.3 + 0.1 * Math.sin(T * ph), 0.4 + 0.5 * Math.sin(T * ph), 0);
+  };
+} else {                // a stack of coins
+  object = new THREE.Group();
+  const coin = new THREE.CylinderGeometry(0.72, 0.72, 0.13, 128, 1);
+  const rnd = mulberry(5);
+  for (let k = 0; k < 6; k++) {
+    const m = new THREE.Mesh(coin, chrome);
+    m.position.set((rnd() - .5) * 0.12, -0.55 + k * 0.155, (rnd() - .5) * 0.12);
+    m.rotation.set((rnd() - .5) * 0.08, 0, (rnd() - .5) * 0.08);
+    object.add(m);
+  }
+  const top = new THREE.Mesh(coin, chrome);   // one coin, standing on its edge above the stack, turning
+  top.rotation.x = Math.PI / 2;
+  const spinner = new THREE.Group(); spinner.add(top); spinner.position.y = 0.95; object.add(spinner);
+  step = (ph) => { object.rotation.set(0.42, 0.4 * Math.sin(T * ph), 0); spinner.rotation.y = T * ph * 0.5; };   // a coin looks the same after half a turn
+}
+scene.add(object);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W * 2, H * 2), 0.18, 0.25, 0.96));
+composer.addPass(new OutputPass());
+
+window.renderFrame = (ph) => {
+  step(ph);
+  object.position.y = 0.06 * Math.sin(T * ph);
+  stars.uniforms.uPhase.value = ph;
+  composer.render();
+  return true;
+};
+window.ready = true;
+</script>
+</body>
+</html>
