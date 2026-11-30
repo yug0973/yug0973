@@ -1,67 +1,24 @@
 <div align="center">
 
-<img src="assets/header.svg?v=2" alt="Yug - Full-Stack Developer" width="100%"/>
+<img src="assets/sheet-header.svg" width="100%" alt="YUG, full-stack developer: frontend (React, HTML, CSS, JavaScript), backend (Node.js, Java, Python) and AI/ML. Now learning system design and machine learning."/>
 
-<a href="https://git.io/typing-svg"><img src="https://readme-typing-svg.demolab.com?font=Fira+Code&weight=600&size=22&duration=3000&pause=800&color=E62429&center=true&vCenter=true&width=700&lines=Swinging+through+code+%F0%9F%95%B7%EF%B8%8F;Building+pixel-perfect+frontends;Shipping+rock-solid+backends;My+spidey-sense+catches+bugs+early" alt="Typing SVG" /></a>
+<br/>
 
-![Profile Views](https://komarev.com/ghpvc/?username=yug0973&label=WEB+VISITORS&color=e62429&style=for-the-badge)
-![Followers](https://img.shields.io/github/followers/yug0973?style=for-the-badge&logo=github&color=1b2fc4)
+<img src="assets/sheet-arsenal.svg" width="100%" alt="Arsenal. Interface: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind, Figma. System: Node.js, Express, Python, FastAPI, MongoDB, Postgres, Redis, GraphQL. Tooling: Git, GitHub, Docker, AWS, Linux, VS Code, Postman, Vercel."/>
 
-</div>
+<br/>
 
----
+<a href="https://github.com/yug0973/autosp-proving-ground"><img src="assets/sheet-project-1.svg" width="32%" alt="AUTOSP: landing page, verified fixes for what your scanner finds. TypeScript."/></a> <a href="https://github.com/yug0973/SmartDemand"><img src="assets/sheet-project-2.svg" width="32%" alt="SmartDemand: AI-powered demand forecasting and production planning. TypeScript."/></a> <a href="https://github.com/yug0973/Expense-Tracker-App"><img src="assets/sheet-project-3.svg" width="32%" alt="Expense Tracker: a Flutter finance app. Dart."/></a>
 
-<div align="center">
- <img src="assets/origin-v2.svg" alt="Origin story" width="100%"/>
-</div>
+<br/><br/>
 
-## ⚡ Arsenal
+<img height="165" src="https://github-readme-stats.vercel.app/api?username=yug0973&show_icons=true&hide_rank=true&hide_border=true&disable_animations=true&bg_color=000000&title_color=f2f3f5&icon_color=a3a8b0&text_color=a3a8b0&ring_color=f2f3f5" alt="GitHub stats"/>
+<img height="165" src="https://streak-stats.demolab.com?user=yug0973&hide_border=true&disable_animations=true&background=000000&stroke=3a3d42&ring=f2f3f5&fire=c8ff2e&currStreakLabel=f2f3f5&sideLabels=a3a8b0&currStreakNum=f2f3f5&sideNums=f2f3f5&dates=6d727a" alt="Contribution streak"/>
 
-<div align="center">
+<br/><br/>
 
-**🎨 Frontend: the suit**
+[![LinkedIn](https://img.shields.io/badge/LINKEDIN-000000?style=for-the-badge&logo=linkedin&logoColor=f2f3f5)](https://www.linkedin.com/in/yug-brahmbhatt-b866bb285/) [![Email](https://img.shields.io/badge/EMAIL-000000?style=for-the-badge&logo=gmail&logoColor=f2f3f5)](mailto:yugbrahmbhatt000@gmail.com) ![Views](https://komarev.com/ghpvc/?username=yug0973&label=VISITORS&color=000000&style=for-the-badge)
 
-<img src="https://skillicons.dev/icons?i=html,css,js,ts,react,nextjs,tailwind,figma&perline=8" />
-
-**⚙️ Backend: the web-shooters**
-
-<img src="https://skillicons.dev/icons?i=nodejs,express,python,fastapi,mongodb,postgres,redis,graphql&perline=8" />
-
-**🛠️ Tools: the gadgets**
-
-<img src="https://skillicons.dev/icons?i=git,github,docker,aws,linux,vscode,postman,vercel&perline=8" />
-
-</div>
-
-## 📊 Mission Report
-
-<div align="center">
-
-<img height="180" src="https://github-readme-stats.vercel.app/api?username=yug0973&show_icons=true&hide_border=true&bg_color=05060f&title_color=e62429&icon_color=1b2fc4&text_color=cfd8ff&ring_color=e62429" />
-<img height="180" src="https://github-readme-stats.vercel.app/api/top-langs/?username=yug0973&layout=compact&hide_border=true&bg_color=05060f&title_color=e62429&text_color=cfd8ff" />
-
-<img src="https://streak-stats.demolab.com?user=yug0973&hide_border=true&background=05060F&stroke=1B2FC4&ring=E62429&fire=E62429&currStreakLabel=CFD8FF&sideLabels=CFD8FF&currStreakNum=FFFFFF&sideNums=FFFFFF&dates=9FB0FF" />
-
-<img src="https://github-readme-activity-graph.vercel.app/graph?username=yug0973&bg_color=05060f&color=cfd8ff&line=e62429&point=1b2fc4&area=true&area_color=e62429&hide_border=true" width="100%"/>
-
-</div>
-
-## 🕷️ Featured Missions
-
-| Mission | What it does | Stack |
-|---|---|---|
-| **[Project One](https://github.com/yug0973/REPO-NAME)** | One-line pitch of your best project | `React` `Node.js` `MongoDB` |
-| **[Project Two](https://github.com/yug0973/REPO-NAME)** | One-line pitch of your second project | `Next.js` `PostgreSQL` |
-| **[Project Three](https://github.com/yug0973/REPO-NAME)** | One-line pitch of your third project | `Python` `FastAPI` |
-
-## 📡 Contact the Daily Bugle
-
-<div align="center">
-
-[![LinkedIn](https://img.shields.io/badge/LinkedIn-1b2fc4?style=for-the-badge&logo=linkedin&logoColor=white)](https://linkedin.com/in/YOUR-HANDLE)
-[![Email](https://img.shields.io/badge/Email-e62429?style=for-the-badge&logo=gmail&logoColor=white)](mailto:YOUR-EMAIL)
-[![Portfolio](https://img.shields.io/badge/Portfolio-05060f?style=for-the-badge&logo=vercel&logoColor=white)](https://YOUR-SITE)
-
-<img src="assets/yug-footer.svg" width="100%" alt="With great power comes great responsibility"/>
+<img src="assets/sheet-footer.svg" width="100%" alt="End of file."/>
 
 </div>
