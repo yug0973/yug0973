@@ -1,0 +1,30 @@
+name: Redraw contribution calendar
+
+on:
+  schedule:
+    - cron: "0 0 * * *"      # every day at midnight UTC
+  workflow_dispatch:          # or by hand from the Actions tab
+  push:
+    branches: [main]
+    paths: ["scripts/**"]
+
+permissions:
+  contents: write
+
+jobs:
+  draw:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Draw assets/sheet-calendar.svg
+        run: python3 scripts/calendar.py --user yug0973
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Commit if it changed
+        run: |
+          git diff --quiet -- assets/sheet-calendar.svg && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/sheet-calendar.svg
+          git commit -m "Redraw contribution calendar"
+          git push

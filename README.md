@@ -12,8 +12,11 @@
 
 <br/><br/>
 
+<img src="assets/sheet-calendar.svg" width="100%" alt="Contribution calendar for the last year, redrawn every day."/>
+
+<br/><br/>
+
 <img height="165" src="https://github-readme-stats.vercel.app/api?username=yug0973&show_icons=true&hide_rank=true&hide_border=true&disable_animations=true&bg_color=000000&title_color=f2f3f5&icon_color=a3a8b0&text_color=a3a8b0&ring_color=f2f3f5" alt="GitHub stats"/>
-<img height="165" src="https://streak-stats.demolab.com?user=yug0973&hide_border=true&disable_animations=true&background=000000&stroke=3a3d42&ring=f2f3f5&fire=c8ff2e&currStreakLabel=f2f3f5&sideLabels=a3a8b0&currStreakNum=f2f3f5&sideNums=f2f3f5&dates=6d727a" alt="Contribution streak"/>
 
 <br/><br/>
 
