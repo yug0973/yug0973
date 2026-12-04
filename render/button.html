@@ -8,14 +8,14 @@
   @font-face { font-family: Bahn; src: local("Bahnschrift"); }
   html, body { margin: 0; background: #000; }
   #stage { position: relative; width: 560px; height: 120px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Bahn, sans-serif;
-           --bg: #000; --ink: #f2f3f5; --soft: #a3a8b0; --dim: #6d727a; }
-  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #4b4f55; --dim: #7c8087; }
+           --bg: #000; --ink: #f2f3f5; --soft: #c9cdd3; --dim: #a3a8b0; }
+  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #33363b; --dim: #4b4f55; }
   canvas { position: absolute; inset: 0; }
-  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
-  .txt { position: absolute; left: 62px; top: 35px; }
-  .txt b { display: block; font-size: 25px; letter-spacing: 5px; font-weight: 600; margin-bottom: 7px; font-family: Bahn; color: var(--ink); }
-  .txt span { color: var(--soft); letter-spacing: .06em; text-transform: none; font-size: 12px; }
-  .go { position: absolute; right: 62px; top: 50px; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 15px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+  .txt { position: absolute; left: 58px; top: 30px; }
+  .txt b { display: block; font-size: 28px; letter-spacing: 5px; font-weight: 600; margin-bottom: 6px; font-family: Bahn; color: var(--ink); }
+  .txt span { color: var(--soft); letter-spacing: .06em; text-transform: none; font-size: 16px; }
+  .go { position: absolute; right: 58px; top: 50px; color: var(--soft); }
 </style>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 </head>

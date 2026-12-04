@@ -1,4 +1,4 @@
-"""Builds the profile's drawn images (assets/sheet-*.svg): the arsenal and the footer.
+"""Builds the profile's drawn images (assets/sheet-*.svg): the arsenal (skills) sheet, dark and light.
 
 One sculpted chrome star on black, annotated like a lab plate. The type is
 plain white; chrome is kept for the object. Nothing moves. Every word is
@@ -166,22 +166,6 @@ def star(uid, cx, cy, R, rot=0.0, waist=.13, pinch=.30, sheen=True, delay=0.0):
 
 # ------------------------------------------------------------------ the sheet
 
-def stars(seed, w, h, n, keep_out=()):
-    rnd, out = random.Random(seed), []
-    for _ in range(n):
-        x, y = rnd.uniform(0, w), rnd.uniform(0, h)
-        if any(a < x < c and b < y < d for a, b, c, d in keep_out):
-            continue
-        r = rnd.choice([.4, .5, .5, .6, .7, .9])
-        o = rnd.uniform(.2, .85)
-        if rnd.random() < .45:
-            out.append(f'<circle class="tw" style="animation-duration:{rnd.uniform(2.5, 6):.1f}s;animation-delay:{-rnd.uniform(0, 6):.1f}s" '
-                       f'cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff"/>')
-        else:
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="#fff" opacity="{o:.2f}"/>')
-    return "".join(out)
-
-
 def rule(x0, x1, y, ticks=0, o=.28):
     out = [f'<rect x="{x0}" y="{y}" width="{x1 - x0}" height=".8" fill="#fff" opacity="{o}"/>']
     for i in range(ticks + 1):
@@ -206,85 +190,53 @@ def barcode(seed, x, y, w, h):
     return "".join(out)
 
 
-def grid(uid, x0, x1, top, bottom, vx, rows=7, cols=26):
-    """A floor in perspective, fading out at the horizon and at its sides."""
-    lines = []
-    for i in range(1, rows + 1):
-        y = top + (bottom - top) * (i / rows) ** 2
-        lines.append(f'<path d="M{x0} {y:.1f}H{x1}"/>')
-    for j in range(cols + 1):
-        x = x0 - 600 + (x1 - x0 + 1200) * j / cols
-        lines.append(f'<path d="M{vx} {top}L{x:.1f} {bottom + (bottom - top) * .0}"/>')
-    mid = (x0 + x1) / 2
-    defs = (f'<linearGradient id="{uid}gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-            f'<stop offset="1" stop-color="#fff"/></linearGradient>'
-            f'<radialGradient id="{uid}gh" cx="{(vx - x0) / (x1 - x0):.2f}" cy=".5" r=".55"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>'
-            f'<mask id="{uid}gm"><rect x="{x0}" y="{top}" width="{x1 - x0}" height="{bottom - top}" fill="url(#{uid}gv)"/></mask>'
-            f'<mask id="{uid}gm2"><rect x="{x0}" y="{top}" width="{x1 - x0}" height="{bottom - top}" fill="url(#{uid}gh)"/></mask>'
-            f'<clipPath id="{uid}gc"><rect x="{x0}" y="{top}" width="{x1 - x0}" height="{bottom - top}"/></clipPath>')
-    defs += (f'<linearGradient id="{uid}scan" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
-             f'<stop offset=".8" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-             f'<style>@keyframes {uid}roll{{from{{transform:translateY(-14px)}}to{{transform:translateY({bottom - top + 4}px)}}}}'
-             f'.{uid}roll{{animation:{uid}roll 4.5s cubic-bezier(.55,0,1,.45) infinite}}</style>')
-    body = (f'<g mask="url(#{uid}gm2)"><g mask="url(#{uid}gm)" clip-path="url(#{uid}gc)" stroke="#fff" stroke-width=".7" opacity=".32" fill="none">'
-            f'{"".join(lines)}</g><g clip-path="url(#{uid}gc)"><g class="{uid}roll"><rect x="{x0}" y="{top}" width="{x1 - x0}" height="12" '
-            f'fill="url(#{uid}scan)" opacity=".35"/></g></g></g>')
-    return defs, body
-
-
-# ------------------------------------------------------------------ images
-
+# Only what the repos show: each item is imported, configured or run somewhere in
+# ai-mentor, analytics-engine, SmartDemand, Expense-Tracker-App, immersive-realty-3d or autosp-proving-ground.
 ARSENAL = [
-    ("INTERFACE", ["HTML", "CSS", "JAVASCRIPT", "TYPESCRIPT", "REACT", "NEXT.JS", "TAILWIND", "FIGMA"]),
-    ("SYSTEM", ["NODE.JS", "EXPRESS", "PYTHON", "FASTAPI", "MONGODB", "POSTGRES", "REDIS", "GRAPHQL"]),
-    ("TOOLING", ["GIT", "GITHUB", "DOCKER", "AWS", "LINUX", "VS CODE", "POSTMAN", "VERCEL"]),
+    ("INTERFACE", ["HTML", "CSS", "JAVASCRIPT", "TYPESCRIPT", "REACT", "NEXT.JS", "TAILWIND"]),
+    ("3D + MOBILE", ["THREE.JS", "REACT THREE FIBER", "FLUTTER", "DART"]),
+    ("SYSTEM", ["NODE.JS", "EXPRESS", "PYTHON", "FASTAPI", "PRISMA", "SOCKET.IO", "KAFKA"]),
+    ("DATA + AI", ["POSTGRESQL", "REDIS", "SQLITE", "PANDAS", "NUMPY", "LLM APIS"]),
+    ("TOOLING", ["GIT", "GITHUB ACTIONS", "DOCKER", "PLAYWRIGHT", "VITE", "VITEST"]),
 ]
 
 
 def arsenal():
-    W, H = 1200, 330
-    defs, b = "", [reg(32, 32) + reg(W - 32, 32) + reg(32, H - 32) + reg(W - 32, H - 32)]
-    b.append(mono("FIG. 02 — ARSENAL", 64, 64) + mono("24 INSTRUMENTS", 1136, 64, DIM, "end"))
-    b.append(rule(64, 1136, 82, ticks=24, o=.2))
-    y = 140
+    ROW, TOP = 64, 132
+    W, H = 1200, TOP + ROW * len(ARSENAL) - 6
+    count = sum(len(items) for _, items in ARSENAL)
+    defs, b = "", [reg(28, 28) + reg(W - 28, 28) + reg(28, H - 28) + reg(W - 28, H - 28)]
+    b.append(mono("SKILLS", 56, 62, SOFT, size=16, ls=2) + mono(f"{count} TOOLS, ALL USED IN MY REPOS", 1144, 62, SOFT, "end", size=16, ls=2))
+    b.append(rule(56, 1144, 80, ticks=count, o=.25))
+    y = TOP
     for n, (name, items) in enumerate(ARSENAL, 1):
-        d, s = star(f"a{n}", 76, y - 8, 12, rot=0 if n % 2 else 45, waist=.2, pinch=.2)
+        d, s = star(f"a{n}", 68, y - 8, 12, rot=0 if n % 2 else 45, waist=.2, pinch=.2)
         defs += d
-        row = [anim("spin", s, 0, 24, (76, y - 8)) + mono(f"0{n}", 100, y - 22, DIM, size=10, ls=1.4),
-               t(BOLD, name, 18, 100, y, WHITE, ls=4.5)]
-        x = 290
-        for i, item in enumerate(items):  # each instrument comes on in turn
-            row.append(anim("rise", t(THIN, item, 16.5, x, y, "#d4d7dc", ls=2), .25 + n * .18 + i * .06))
-            x += THIN.width(item, 16.5, 2)
+        row = [anim("spin", s, 0, 24, (68, y - 8)), t(BOLD, name, 20, 94, y, WHITE, ls=4)]
+        x = 330
+        for i, item in enumerate(items):  # each tool comes on in turn
+            row.append(anim("rise", t(THIN, item, 19, x, y, "#e6e8eb", ls=1.6), .25 + n * .18 + i * .06))
+            x += THIN.width(item, 19, 1.6)
             if i < len(items) - 1:
-                row.append(f'<rect x="{x + 11:.1f}" y="{y - 7}" width="4" height=".8" fill="#fff" opacity=".4"/>')
-                x += 26
+                row.append(f'<rect x="{x + 10:.1f}" y="{y - 7}" width="5" height="1" fill="#fff" opacity=".55"/>')
+                x += 25
+        assert x <= 1144, f"{name} runs to {x:.0f}px"
         b.append(anim("fade", "".join(row[:2]), n * .18) + "".join(row[2:]))
         b.append(f'<path class="drawl" style="animation-delay:{n * .18:.2f}s" '
-                 f'd="M64 {y + 30.4}H1136" stroke="#fff" stroke-opacity=".12" stroke-width=".8"/>')
-        y += 70
+                 f'd="M56 {y + 26.4}H1144" stroke="#fff" stroke-opacity=".16" stroke-width=".8"/>')
+        y += ROW
     # a reading line passes down the table
     defs += ('<linearGradient id="ascan" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/>'
              '<stop offset=".5" stop-color="#fff" stop-opacity=".09"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
              '<style>@keyframes aread{0%{transform:translateX(-300px)}55%,100%{transform:translateX(1200px)}}'
              '.aread{animation:aread 7s cubic-bezier(.5,0,.5,1) infinite 2s}</style>')
-    b.append('<g class="aread"><rect x="0" y="96" width="260" height="210" fill="url(#ascan)"/></g>')
-    return svg(W, H, "Arsenal",
-               "Interface: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind, Figma. System: Node.js, Express, Python, FastAPI, "
-               "MongoDB, Postgres, Redis, GraphQL. Tooling: Git, GitHub, Docker, AWS, Linux, VS Code, Postman, Vercel.",
-               "\n".join(b), defs)
+    b.append(f'<g class="aread"><rect x="0" y="96" width="260" height="{H - 110}" fill="url(#ascan)"/></g>')
+    return svg(W, H, "Skills", describe(), "\n".join(b), defs)
 
 
-def footer():
-    W, H = 1200, 200
-    d, s = star("fs", 600, 70, 30, rot=0, waist=.2, pinch=.2)
-    gdefs, gbody = grid("f", 0, 1200, 112, 200, 600, rows=5, cols=40)
-    b = [stars(2026, W, 110, 90, keep_out=[(420, 30, 780, 140)]), gbody,
-         '<ellipse cx="600" cy="114" rx="110" ry="8" fill="url(#fpool)"/>', s]
-    b.append(mono("END OF FILE", 64, 74, DIM) + mono("YUG / 0973", 1136, 74, DIM, "end"))
-    b.append(rule(64, 520, 70, o=.15) + rule(680, 1136, 70, o=.15))
-    d += '<radialGradient id="fpool"><stop offset="0" stop-color="#fff" stop-opacity=".22"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'
-    return svg(W, H, "End of file", "A small chrome star above a wireframe floor. End of file, Yug, 0973.", "\n".join(b), d + gdefs)
+def describe():
+    """The sheet as words, for screen readers and the README's alt text."""
+    return " ".join(f"{name.title()}: {', '.join(items)}." for name, items in ARSENAL)
 
 
 def light(text):
@@ -295,7 +247,7 @@ def light(text):
 
 def main():
     # the hero, the project cards and the contribution city are 3D renders: see render/
-    files = {"sheet-arsenal.svg": arsenal(), "sheet-footer.svg": footer()}
+    files = {"sheet-arsenal.svg": arsenal()}
     files.update({k.replace(".svg", "-light.svg"): light(v) for k, v in list(files.items())})
     for name, text in files.items():
         (OUT / name).write_text(text, encoding="utf-8")

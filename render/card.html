@@ -2,21 +2,21 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- One project card, ?n=1..3. Rendered into assets/card-N.webp. -->
+<!-- One project card, ?n=1..5 (&theme=light). Rendered into assets/card-N[-light].webp. -->
 <style>
   @font-face { font-family: Bahn; src: local("Bahnschrift"); }
   html, body { margin: 0; background: #000; }
   #stage { position: relative; width: 400px; height: 260px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Bahn, sans-serif;
-           --bg: #000; --ink: #f2f3f5; --soft: #a3a8b0; --dim: #6d727a; --line: #ffffff2a; --corner: #ffffff55; }
-  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #4b4f55; --dim: #7c8087; --line: #0000002a; --corner: #00000055; }
+           --bg: #000; --ink: #f2f3f5; --soft: #c9cdd3; --dim: #a3a8b0; --line: #ffffff33; --corner: #ffffff66; }
+  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #33363b; --dim: #4b4f55; --line: #00000033; --corner: #00000066; }
   canvas { position: absolute; inset: 0; }
-  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
-  .fig { position: absolute; left: 30px; top: 30px; }
-  h1 { position: absolute; left: 30px; top: 58px; margin: 0; font-size: 30px; font-weight: 600; letter-spacing: 2px;
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 13px; letter-spacing: .12em; color: var(--dim); text-transform: uppercase; }
+  .fig { position: absolute; left: 28px; top: 26px; }
+  h1 { position: absolute; left: 28px; top: 50px; margin: 0; font-size: 32px; font-weight: 600; letter-spacing: 2px;
        font-stretch: 75%; font-variation-settings: "wdth" 75, "wght" 600; }
-  p { position: absolute; left: 30px; top: 104px; width: 205px; margin: 0; font-size: 15px; line-height: 22px; color: var(--soft);
+  p { position: absolute; left: 28px; top: 96px; width: 214px; margin: 0; font-size: 17px; line-height: 23px; color: var(--soft); 
       font-variation-settings: "wght" 300; letter-spacing: .2px; }
-  .foot { position: absolute; left: 30px; right: 30px; bottom: 22px; display: flex; justify-content: space-between; align-items: center;
+  .foot { position: absolute; left: 28px; right: 28px; bottom: 20px; display: flex; justify-content: space-between; align-items: center;
           border-top: 1px solid var(--line); padding-top: 10px; }
   .c { position: absolute; width: 10px; height: 10px; border-color: var(--corner); border-style: solid; border-width: 0; }
 </style>
@@ -40,18 +40,21 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { makeRenderer, studioEnv, chromeMaterial, mulberry, starfield } from "./chrome.js";
 
-const CARDS = {
-  1: { name: "AUTOSP", lang: "TypeScript", desc: "Landing page: verified fixes for what your scanner finds." },
-  2: { name: "SMARTDEMAND", lang: "TypeScript", desc: "AI-powered demand forecasting and production planning, built with Next.js, Python and ML." },
-  3: { name: "EXPENSE TRACKER", lang: "Dart", desc: "A Flutter app that tracks expenses and savings, and works out what you can really spend." },
+const CARDS = {   // every line is checked against the repo's code
+  1: { name: "ANALYTICS ENGINE", lang: "JavaScript", desc: "Events through Kafka into PostgreSQL and Redis, with live metrics and alerts over WebSockets." },
+  2: { name: "AI MENTOR", lang: "TypeScript · Python", desc: "An LLM interview finds your level, then a roadmap with weekly reviews and daily nudges." },
+  3: { name: "AUTOSP", lang: "TypeScript · Python", desc: "I built the platform's dashboard UI and GitHub sign-in (PR #1), and its landing page." },
+  4: { name: "SMARTDEMAND", lang: "TypeScript · Python", desc: "Forecasts demand from a sales CSV with seasonal and festival factors, and plans production." },
+  5: { name: "EXPENSE TRACKER", lang: "Dart · Flutter", desc: "A Flutter app that tracks expenses and savings, and works out what you can really spend." },
 };
 const q = new URLSearchParams(location.search);
 const n = +q.get("n") || 1, light = q.get("theme") === "light";
 if (light) document.getElementById("stage").classList.add("light");
 const card = CARDS[n];
-document.getElementById("fig").textContent = `FIG. 03.${n}`;
+document.getElementById("fig").textContent = `Project 0${n}`;
 document.getElementById("name").textContent = card.name;
 document.getElementById("desc").textContent = card.desc;
 document.getElementById("lang").textContent = card.lang;
@@ -67,20 +70,41 @@ if (light) scene.background = new THREE.Color(0xe8e8e4);
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
 camera.position.set(0, 0, 10.5);
 camera.lookAt(0, 0, 0);
-camera.setViewOffset(W, H, -118, 14, W, H);   // the object sits to the right, clear of the words
+camera.setViewOffset(W, H, -142, 10, W, H);   // the object sits to the right, clear of the words
 const stars = light ? null : starfield(scene, n * 31, 160, [24, 14], -14);
 const chrome = chromeMaterial(light ? { iridescence: 0.6 } : {});
 const T = Math.PI * 2;
 
 let object, step;
-if (n === 1) {          // a knot: a closed loop of checks
+if (n === 1) {          // a live bar chart: five chrome bars that never stop moving
+  object = new THREE.Group();
+  const bar = new RoundedBoxGeometry(0.26, 1, 0.26, 4, 0.06);
+  const bars = [0, 1, 2, 3, 4].map((k) => { const m = new THREE.Mesh(bar, chrome); m.position.x = (k - 2) * 0.36; object.add(m); return m; });
+  step = (ph) => {
+    bars.forEach((m, k) => { const h = 0.5 + 0.38 * (1 + Math.sin(T * ph * (k % 2 ? 2 : 1) + k * 1.3)) * 0.9 + k * 0.12;
+      m.scale.y = h; m.position.y = h / 2 - 0.7; });
+    object.rotation.set(0.32, -0.5 + 0.22 * Math.sin(T * ph), 0);
+  };
+} else if (n === 2) {   // a compass: the needle swings and settles on a heading
+  object = new THREE.Group();
+  object.add(new THREE.Mesh(new THREE.TorusGeometry(0.82, 0.07, 32, 160), chrome));
+  const needle = new THREE.Mesh(new THREE.OctahedronGeometry(1, 0), chrome);
+  needle.scale.set(0.17, 0.74, 0.1);
+  object.add(needle);
+  const hub = new THREE.Mesh(new THREE.SphereGeometry(0.08, 32, 16), chrome);
+  hub.position.z = 0.06; object.add(hub);
+  step = (ph) => {
+    needle.rotation.z = -0.6 + 0.9 * Math.sin(T * ph) + 0.25 * Math.sin(T * ph * 3);
+    object.rotation.set(0.42 + 0.08 * Math.sin(T * ph), 0.38 * Math.sin(T * ph), 0);
+  };
+} else if (n === 3) {          // a knot: a closed loop of checks
   const knot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.62, 0.2, 360, 64, 2, 3), chrome);
   object = new THREE.Group(); object.add(knot);
   step = (ph) => {   // the (2,3) knot repeats every third of a turn about its own axis
     knot.rotation.z = T * ph / 3;
     object.rotation.set(0.55 + 0.12 * Math.sin(T * ph), 0.35 * Math.sin(T * ph), 0.2);
   };
-} else if (n === 2) {   // liquid metal that keeps changing shape
+} else if (n === 4) {   // liquid metal that keeps changing shape
   const g = new THREE.IcosahedronGeometry(0.95, 48);
   const base = g.attributes.position.array.slice();
   object = new THREE.Mesh(g, chrome);
@@ -112,6 +136,7 @@ if (n === 1) {          // a knot: a closed loop of checks
   const spinner = new THREE.Group(); spinner.add(top); spinner.position.y = 0.95; object.add(spinner);
   step = (ph) => { object.rotation.set(0.42, 0.4 * Math.sin(T * ph), 0); spinner.rotation.y = T * ph * 0.5; };   // a coin looks the same after half a turn
 }
+object.scale.setScalar(0.86);   // small enough to stay clear of the words
 scene.add(object);
 
 const composer = new EffectComposer(renderer);
