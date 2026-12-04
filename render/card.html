@@ -6,17 +6,19 @@
 <style>
   @font-face { font-family: Bahn; src: local("Bahnschrift"); }
   html, body { margin: 0; background: #000; }
-  #stage { position: relative; width: 400px; height: 260px; overflow: hidden; background: #000; color: #f2f3f5; font-family: Bahn, sans-serif; }
+  #stage { position: relative; width: 400px; height: 260px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Bahn, sans-serif;
+           --bg: #000; --ink: #f2f3f5; --soft: #a3a8b0; --dim: #6d727a; --line: #ffffff2a; --corner: #ffffff55; }
+  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #4b4f55; --dim: #7c8087; --line: #0000002a; --corner: #00000055; }
   canvas { position: absolute; inset: 0; }
-  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; color: #6d727a; text-transform: uppercase; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 10.5px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
   .fig { position: absolute; left: 30px; top: 30px; }
   h1 { position: absolute; left: 30px; top: 58px; margin: 0; font-size: 30px; font-weight: 600; letter-spacing: 2px;
        font-stretch: 75%; font-variation-settings: "wdth" 75, "wght" 600; }
-  p { position: absolute; left: 30px; top: 104px; width: 205px; margin: 0; font-size: 15px; line-height: 22px; color: #a3a8b0;
+  p { position: absolute; left: 30px; top: 104px; width: 205px; margin: 0; font-size: 15px; line-height: 22px; color: var(--soft);
       font-variation-settings: "wght" 300; letter-spacing: .2px; }
   .foot { position: absolute; left: 30px; right: 30px; bottom: 22px; display: flex; justify-content: space-between; align-items: center;
-          border-top: 1px solid #ffffff2a; padding-top: 10px; }
-  .c { position: absolute; width: 10px; height: 10px; border-color: #ffffff55; border-style: solid; border-width: 0; }
+          border-top: 1px solid var(--line); padding-top: 10px; }
+  .c { position: absolute; width: 10px; height: 10px; border-color: var(--corner); border-style: solid; border-width: 0; }
 </style>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 </head>
@@ -30,7 +32,7 @@
   <div class="mono fig" id="fig"></div>
   <h1 id="name"></h1>
   <p id="desc"></p>
-  <div class="foot mono"><span id="lang" style="color:#a3a8b0"></span><svg id="bars" width="110" height="12"></svg></div>
+  <div class="foot mono"><span id="lang" style="color:var(--soft)"></span><svg id="bars" width="110" height="12" style="color:var(--ink)"></svg></div>
 </div>
 <script type="module">
 import * as THREE from "three";
@@ -45,26 +47,29 @@ const CARDS = {
   2: { name: "SMARTDEMAND", lang: "TypeScript", desc: "AI-powered demand forecasting and production planning, built with Next.js, Python and ML." },
   3: { name: "EXPENSE TRACKER", lang: "Dart", desc: "A Flutter app that tracks expenses and savings, and works out what you can really spend." },
 };
-const n = +new URLSearchParams(location.search).get("n") || 1;
+const q = new URLSearchParams(location.search);
+const n = +q.get("n") || 1, light = q.get("theme") === "light";
+if (light) document.getElementById("stage").classList.add("light");
 const card = CARDS[n];
 document.getElementById("fig").textContent = `FIG. 03.${n}`;
 document.getElementById("name").textContent = card.name;
 document.getElementById("desc").textContent = card.desc;
 document.getElementById("lang").textContent = card.lang;
 { const rnd = mulberry(n * 97); let x = 0, h = ""; while (x < 110) { const w = [0.8, 0.8, 1.2, 1.6, 2.4][Math.floor(rnd() * 5)];
-    if (rnd() > .35) h += `<rect x="${x}" y="0" width="${w}" height="12" fill="#fff" opacity=".7"/>`; x += w + [0.8, 1.2, 1.6][Math.floor(rnd() * 3)]; }
+    if (rnd() > .35) h += `<rect x="${x}" y="0" width="${w}" height="12" fill="currentColor" opacity=".7"/>`; x += w + [0.8, 1.2, 1.6][Math.floor(rnd() * 3)]; }
   document.getElementById("bars").innerHTML = h; }
 
 const W = 400, H = 260;
-const renderer = makeRenderer(document.getElementById("gl"), W, H, 0.85);
+const renderer = makeRenderer(document.getElementById("gl"), W, H, light ? 0.95 : 0.85);
 const scene = new THREE.Scene();
-scene.environment = studioEnv(renderer);
+scene.environment = studioEnv(renderer, true, light);
+if (light) scene.background = new THREE.Color(0xe8e8e4);
 const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
 camera.position.set(0, 0, 10.5);
 camera.lookAt(0, 0, 0);
 camera.setViewOffset(W, H, -118, 14, W, H);   // the object sits to the right, clear of the words
-const stars = starfield(scene, n * 31, 160, [24, 14], -14);
-const chrome = chromeMaterial();
+const stars = light ? null : starfield(scene, n * 31, 160, [24, 14], -14);
+const chrome = chromeMaterial(light ? { iridescence: 0.6 } : {});
 const T = Math.PI * 2;
 
 let object, step;
@@ -111,13 +116,13 @@ scene.add(object);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(W * 2, H * 2), 0.18, 0.25, 0.96));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W * 2, H * 2), light ? 0.05 : 0.18, 0.25, 0.96));
 composer.addPass(new OutputPass());
 
 window.renderFrame = (ph) => {
   step(ph);
   object.position.y = 0.06 * Math.sin(T * ph);
-  stars.uniforms.uPhase.value = ph;
+  if (stars) stars.uniforms.uPhase.value = ph;
   composer.render();
   return true;
 };

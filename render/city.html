@@ -7,17 +7,19 @@
 <style>
   @font-face { font-family: Bahn; src: local("Bahnschrift"), local("IBM Plex Sans Condensed"); }
   html, body { margin: 0; background: #000; }
-  #stage { position: relative; width: 1200px; height: 470px; overflow: hidden; background: #000; color: #f2f3f5; font-family: Bahn, "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; }
+  #stage { --bg: #000; --ink: #f2f3f5; --soft: #a3a8b0; --dim: #6d727a; --line: #ffffff40; --line2: #ffffff1f;
+           position: relative; width: 1200px; height: 470px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Bahn, "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; }
+  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #4b4f55; --dim: #7c8087; --line: #00000040; --line2: #0000001f; }
   canvas { position: absolute; inset: 0; }
-  .mono { font-family: "Cascadia Mono", Consolas, "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .16em; color: #6d727a; text-transform: uppercase; }
-  .tl { position: absolute; left: 64px; top: 40px; } .tr { position: absolute; right: 64px; top: 40px; color: #a3a8b0; }
-  .rule { position: absolute; left: 64px; right: 64px; top: 66px; height: 1px; background: linear-gradient(90deg, #fff0, #ffffff40 10%, #ffffff40 90%, #fff0); }
+  .mono { font-family: "Cascadia Mono", Consolas, "IBM Plex Mono", monospace; font-size: 11.5px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .tl { position: absolute; left: 64px; top: 40px; } .tr { position: absolute; right: 64px; top: 40px; color: var(--soft); }
+  .rule { position: absolute; left: 64px; right: 64px; top: 66px; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 10%, var(--line) 90%, transparent); }
   .stats { position: absolute; left: 64px; right: 64px; bottom: 28px; display: flex; gap: 70px; align-items: flex-end;
-           border-top: 1px solid #ffffff1f; padding-top: 14px; }
-  .stats b { display: block; margin-top: 6px; color: #f2f3f5; font-weight: 400; font-size: 13px; letter-spacing: .14em; }
+           border-top: 1px solid var(--line2); padding-top: 14px; }
+  .stats b { display: block; margin-top: 6px; color: var(--ink); font-weight: 400; font-size: 13px; letter-spacing: .14em; }
   .stats .end { margin-left: auto; text-align: right; }
   .big { position: absolute; left: 64px; top: 84px; }
-  .big b { display: block; font-size: 64px; line-height: 1; font-weight: 300; letter-spacing: 2px; color: #f2f3f5; font-family: Bahn, "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; font-variation-settings: "wght" 250; }
+  .big b { display: block; font-size: 64px; line-height: 1; font-weight: 300; letter-spacing: 2px; color: var(--ink); font-family: Bahn, "IBM Plex Sans Condensed", "IBM Plex Sans", sans-serif; font-variation-settings: "wght" 250; }
 </style>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 </head>
@@ -45,6 +47,8 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { makeRenderer, studioEnv, chromeMaterial, starGeometry, starfield } from "./chrome.js";
 
+const light = new URLSearchParams(location.search).get("theme") === "light";
+if (light) document.getElementById("stage").classList.add("light");
 const cal = await (await fetch("days.json")).json();
 const weeks = cal.weeks, days = weeks.flatMap((w) => w.contributionDays);
 const counts = days.map((d) => d.contributionCount);
@@ -66,20 +70,21 @@ document.getElementById("peak").textContent = `${peak.contributionCount} on ${fm
 document.getElementById("range").textContent = `${fmt(days[0].date, 1)} — ${fmt(days[days.length - 1].date, 1)}`;
 
 const W = 1200, H = 470;
-const renderer = makeRenderer(document.getElementById("gl"), W, H, 0.9);
+const renderer = makeRenderer(document.getElementById("gl"), W, H, light ? 0.95 : 0.9);
 const scene = new THREE.Scene();
-scene.environment = studioEnv(renderer, false);
+scene.environment = studioEnv(renderer, false, light);
+if (light) scene.background = new THREE.Color(0xe8e8e4);
 const camera = new THREE.PerspectiveCamera(29, W / H, 0.1, 200);
-const stars = starfield(scene, 4, 700, [90, 30], -30);
+const stars = light ? null : starfield(scene, 4, 700, [90, 30], -30);
 
 // the black mirror
-const mirror = new Reflector(new THREE.PlaneGeometry(80, 40), { textureWidth: W * 1.5, textureHeight: H * 1.5, color: 0x3a3c40 });
+const mirror = new Reflector(new THREE.PlaneGeometry(80, 40), { textureWidth: W * 1.5, textureHeight: H * 1.5, color: light ? 0xb9b9b4 : 0x3a3c40 });
 mirror.rotation.x = -Math.PI / 2;
 scene.add(mirror);
 const tint = new THREE.Mesh(new THREE.PlaneGeometry(80, 40), new THREE.ShaderMaterial({   // the mirror fades as it comes toward you
-  transparent: true, depthWrite: false,
+  transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color(light ? 0xe8e8e4 : 0x000000) } },
   vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
-  fragmentShader: `varying vec3 vW; void main(){ gl_FragColor = vec4(0.,0.,0., mix(.5, 1., smoothstep(1.2, 3.6, vW.z))); }`,
+  fragmentShader: `uniform vec3 uC; varying vec3 vW; void main(){ gl_FragColor = vec4(uC, mix(.5, 1., smoothstep(1.2, 3.6, vW.z))); }`,
 }));
 tint.rotation.x = -Math.PI / 2; tint.position.y = 0.002;
 scene.add(tint);
@@ -90,7 +95,7 @@ const cols = weeks.length;
 const ox = -(cols - 1) * cell / 2, oz = -3 * cell;
 const geo = new RoundedBoxGeometry(1, 1, 1, 3, 0.09);
 const chrome = chromeMaterial({ iridescence: 0 });
-const quiet = new THREE.MeshPhysicalMaterial({ color: 0x16181b, metalness: 0.85, roughness: 0.5, envMapIntensity: 0.55 });
+const quiet = new THREE.MeshPhysicalMaterial({ color: light ? 0xc4c4bf : 0x16181b, metalness: light ? 0.3 : 0.85, roughness: 0.5, envMapIntensity: 0.55 });
 const lit = [], dark = [];
 weeks.forEach((w, c) => w.contributionDays.forEach((d) => {
   const r = new Date(d.date + "T00:00:00Z").getUTCDay();
@@ -115,19 +120,19 @@ scene.add(star);
 
 // a reading beam crosses the city once per loop
 const beamMat = new THREE.ShaderMaterial({
-  transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide,
+  transparent: true, depthWrite: false, blending: light ? THREE.NormalBlending : THREE.AdditiveBlending, uniforms: { uB: { value: new THREE.Color(light ? 0x2b3a48 : 0xd9f2ff) } }, side: THREE.DoubleSide,
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
-  fragmentShader: `varying vec2 vUv; void main(){ float x = abs(vUv.x-.5)*2.; float a = pow(1.-x, 6.) * smoothstep(1., .0, vUv.y) * .55;
-    gl_FragColor = vec4(vec3(.85,.95,1.), a); }`,
+  fragmentShader: `uniform vec3 uB; varying vec2 vUv; void main(){ float x = abs(vUv.x-.5)*2.; float a = pow(1.-x, 6.) * smoothstep(1., .0, vUv.y) * .55;
+    gl_FragColor = vec4(uB, a * (${light ? 0.45 : 1})); }`,
 });
 const beam = new THREE.Mesh(new THREE.PlaneGeometry(0.9, 3.6), beamMat);
 beam.rotation.y = Math.PI / 2;
-const beamLine = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 7 * cell + 0.4), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+const beamLine = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, 7 * cell + 0.4), new THREE.MeshBasicMaterial({ color: light ? 0x121314 : 0xffffff }));
 scene.add(beam, beamLine);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.28, 0.3, 0.92));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), light ? 0.06 : 0.28, 0.3, 0.92));
 composer.addPass(new OutputPass());
 
 window.renderFrame = (phase) => {
@@ -140,7 +145,7 @@ window.renderFrame = (phase) => {
   beam.position.set(bx, 1.8, oz + 3 * cell); beamLine.position.set(bx, 0.01, oz + 3 * cell);
   star.position.set(peakCell.x, peakCell.h + 0.42 + 0.05 * Math.sin(T * phase), peakCell.z);
   star.rotation.set(0, T * phase * 0.5, 0);    // half a turn about the vertical: the star looks the same from behind
-  stars.uniforms.uPhase.value = phase;
+  if (stars) stars.uniforms.uPhase.value = phase;
   composer.render();
   return true;
 };

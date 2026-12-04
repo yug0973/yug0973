@@ -1,0 +1,93 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<!-- A contact button, ?b=mail|in (&theme=light): a liquid-chrome rim around the words.
+     Rendered into assets/btn-<b>[-light].webp; the README wraps each in its link. -->
+<style>
+  @font-face { font-family: Bahn; src: local("Bahnschrift"); }
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 560px; height: 120px; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Bahn, sans-serif;
+           --bg: #000; --ink: #f2f3f5; --soft: #a3a8b0; --dim: #6d727a; }
+  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #4b4f55; --dim: #7c8087; }
+  canvas { position: absolute; inset: 0; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .txt { position: absolute; left: 62px; top: 35px; }
+  .txt b { display: block; font-size: 25px; letter-spacing: 5px; font-weight: 600; margin-bottom: 7px; font-family: Bahn; color: var(--ink); }
+  .txt span { color: var(--soft); letter-spacing: .06em; text-transform: none; font-size: 12px; }
+  .go { position: absolute; right: 62px; top: 50px; }
+</style>
+<script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="gl"></canvas>
+  <div class="txt mono"><b id="label"></b><span id="sub"></span></div>
+  <div class="go mono" id="go"></div>
+</div>
+<script type="module">
+import * as THREE from "three";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { makeRenderer, studioEnv, chromeMaterial } from "./chrome.js";
+
+const q = new URLSearchParams(location.search);
+const light = q.get("theme") === "light";
+if (light) document.getElementById("stage").classList.add("light");
+const B = {
+  mail: { label: "EMAIL", sub: "yugbrahmbhatt000@gmail.com", go: "Write to me" },
+  in: { label: "LINKEDIN", sub: "in/yug-brahmbhatt", go: "Connect" },
+}[q.get("b") || "mail"];
+document.getElementById("label").textContent = B.label;
+document.getElementById("sub").textContent = B.sub;
+document.getElementById("go").textContent = B.go;
+
+const W = 560, H = 120, T = Math.PI * 2;
+const renderer = makeRenderer(document.getElementById("gl"), W, H, light ? 0.95 : 0.85);
+const scene = new THREE.Scene();
+scene.environment = studioEnv(renderer, true, light);
+if (light) scene.background = new THREE.Color(0xe8e8e4);
+const camera = new THREE.PerspectiveCamera(20, W / H, 0.1, 100);
+camera.position.set(0, 0, 30);
+camera.lookAt(0, 0, 0);
+
+// the rim: a rounded rectangle with the inside cut out, extruded and bevelled
+const visH = 2 * 30 * Math.tan(THREE.MathUtils.degToRad(10)), visW = visH * W / H;
+const rr = (s, w, h, r) => {
+  s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.absarc(w / 2 - r, -h / 2 + r, r, -Math.PI / 2, 0);
+  s.lineTo(w / 2, h / 2 - r); s.absarc(w / 2 - r, h / 2 - r, r, 0, Math.PI / 2);
+  s.lineTo(-w / 2 + r, h / 2); s.absarc(-w / 2 + r, h / 2 - r, r, Math.PI / 2, Math.PI);
+  s.lineTo(-w / 2, -h / 2 + r); s.absarc(-w / 2 + r, -h / 2 + r, r, Math.PI, Math.PI * 1.5);
+  return s;
+};
+const w = visW * 0.9, h = visH * 0.7, r = 0.3;
+const path = rr(new THREE.Path(), w, h, h / 2);
+// a closed loop of points, smooth everywhere: the tube of liquid metal follows it
+const pts = path.getSpacedPoints(400).map((p) => new THREE.Vector3(p.x, p.y, 0));
+pts.pop();
+const loop = new THREE.CatmullRomCurve3(pts, true, "centripetal");
+const rim = new THREE.Group();
+rim.add(new THREE.Mesh(new THREE.TubeGeometry(loop, 800, r, 32, true), chromeMaterial(light ? { iridescence: 0.6 } : {})));
+scene.add(rim);
+
+// a bead of metal that runs round the rim once per loop
+const bead = new THREE.Mesh(new THREE.SphereGeometry(0.5, 48, 24), chromeMaterial());
+rim.add(bead);
+
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W * 2, H * 2), light ? 0.04 : 0.12, 0.2, 0.98));
+composer.addPass(new OutputPass());
+
+window.renderFrame = (ph) => {
+  rim.rotation.set(0.22 * Math.sin(T * ph), 0.05 * Math.cos(T * ph), 0);   // the rim rocks, so the light slides along it
+  bead.position.copy(loop.getPointAt((ph + (q.get("b") === "in" ? 0.5 : 0)) % 1));
+  composer.render();
+  return true;
+};
+window.ready = true;
+</script>
+</body>
+</html>

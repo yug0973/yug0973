@@ -11,7 +11,7 @@ export function makeRenderer(canvas, W, H, exposure = 0.85) {
   return r;
 }
 
-function studio(warm = true) {
+function studio(warm = true, light = false) {
   const s = new THREE.Scene();
   s.background = new THREE.Color(0x000000);
   // a dome: dim sky, a hard bright horizon, dark ground. This is what makes metal read as chrome.
@@ -19,10 +19,18 @@ function studio(warm = true) {
     side: THREE.BackSide,
     vertexShader: `varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }`,
     fragmentShader: `varying vec3 vP; void main(){ float y = vP.y;
-      float sky = mix(.10, .55, smoothstep(.0, .9, y));
-      float band = exp(-pow((y-.02)/.035, 2.)) * 2.6;
-      float ground = mix(.03, .09, smoothstep(-.9, -.05, y));
-      vec3 c = vec3(y > 0. ? sky : ground) + vec3(band);
+      float band = exp(-pow((y-.02)/.035, 2.));
+      vec3 c;
+      if (${light ? "true" : "false"}) {   // a pale studio: bright sky, a dark horizon, grey ground
+        float sky = mix(.7, 1.3, smoothstep(.0, .9, y));
+        float ground = mix(.04, .22, smoothstep(-.9, -.05, y));
+        float wide = exp(-pow((y-.03)/.09, 2.));
+        c = vec3(y > 0. ? sky : ground) * (1. - .97 * max(band, .8 * wide));
+      } else {
+        float sky = mix(.10, .55, smoothstep(.0, .9, y));
+        float ground = mix(.03, .09, smoothstep(-.9, -.05, y));
+        c = vec3(y > 0. ? sky : ground) + vec3(band * 2.6);
+      }
       c += vec3(.25,.85,1.) * exp(-pow((vP.x-.75)/.06,2.)) * .6 * step(-.2,y);
       c += vec3(1.,.35,.85) * exp(-pow((vP.x+.7)/.05,2.)) * .45 * step(-.3,y);
       gl_FragColor = vec4(c, 1.); }`,
@@ -41,8 +49,8 @@ function studio(warm = true) {
   return s;
 }
 
-export function studioEnv(renderer, warm = true) {
-  return new THREE.PMREMGenerator(renderer).fromScene(studio(warm), 0.015).texture;
+export function studioEnv(renderer, warm = true, light = false) {
+  return new THREE.PMREMGenerator(renderer).fromScene(studio(warm, light), 0.015).texture;
 }
 
 export function chromeMaterial(extra = {}) {

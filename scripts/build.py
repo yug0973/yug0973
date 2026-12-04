@@ -287,9 +287,16 @@ def footer():
     return svg(W, H, "End of file", "A small chrome star above a wireframe floor. End of file, Yug, 0973.", "\n".join(b), d + gdefs)
 
 
+def light(text):
+    """The same sheet for GitHub's light theme: black turns to paper (#e8), white to ink (#17)."""
+    head, rest = text.split("<rect width=", 1)
+    return head + '<g style="filter:invert(.91) hue-rotate(180deg)"><rect width=' + rest.replace("</svg>", "</g></svg>")
+
+
 def main():
     # the hero, the project cards and the contribution city are 3D renders: see render/
     files = {"sheet-arsenal.svg": arsenal(), "sheet-footer.svg": footer()}
+    files.update({k.replace(".svg", "-light.svg"): light(v) for k, v in list(files.items())})
     for name, text in files.items():
         (OUT / name).write_text(text, encoding="utf-8")
         print(f"{name:24} {len(text) / 1024:6.1f} KB")

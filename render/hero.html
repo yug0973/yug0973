@@ -2,53 +2,40 @@
 <html>
 <head>
 <meta charset="utf-8">
-<!-- The hero, rendered offline: render/render.py steps time frame by frame
-     and screenshots this page into assets/hero.webp. Nothing here ships. -->
+<!-- The hero, rendered offline: render/render.py steps time frame by frame and
+     screenshots this page into assets/hero.webp (?theme=light: hero-light.webp). -->
 <style>
   @font-face { font-family: Bahn; src: local("Bahnschrift"); }
   html, body { margin: 0; background: #000; }
-  #stage { position: relative; width: 1200px; height: 600px; overflow: hidden; background: #000; color: #f2f3f5;
-           font-family: Bahn, sans-serif; }
+  #stage { position: relative; width: 1200px; height: 600px; overflow: hidden; background: var(--bg); color: var(--ink);
+           font-family: Bahn, sans-serif; --bg: #000; --ink: #f2f3f5; --soft: #a3a8b0; --dim: #6d727a; --line: #ffffff2a; }
+  #stage.light { --bg: #e8e8e4; --ink: #121314; --soft: #4b4f55; --dim: #7c8087; --line: #0000002a; }
   canvas { position: absolute; inset: 0; }
-  .hud { position: absolute; inset: 0; pointer-events: none; }
-  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11.5px; letter-spacing: .16em; color: #6d727a; text-transform: uppercase; }
-  .tl { position: absolute; left: 64px; top: 56px; } .tr { position: absolute; right: 64px; top: 56px; }
-  .rule { position: absolute; left: 64px; right: 64px; top: 84px; height: 1px; background: linear-gradient(90deg, #fff0, #ffffff40 10%, #ffffff40 90%, #fff0); }
-  .name { position: absolute; left: 52px; top: 118px; font-weight: 200; font-size: 232px; line-height: 1; letter-spacing: 8px;
-          font-variation-settings: "wght" 250; }
-  .role { position: absolute; left: 64px; top: 372px; font-size: 20px; letter-spacing: 6.5px; font-variation-settings: "wght" 600; }
-  .line { position: absolute; left: 64px; top: 410px; font-size: 17px; line-height: 25px; color: #a3a8b0; letter-spacing: .4px;
-          font-variation-settings: "wght" 300; }
-  .status { position: absolute; left: 64px; top: 478px; display: flex; gap: 22px; align-items: center; }
-  .dot { width: 7px; height: 7px; border-radius: 50%; background: #c8ff2e; box-shadow: 0 0 10px #c8ff2e; }
-  .strip { position: absolute; left: 64px; right: 64px; bottom: 30px; display: flex; justify-content: space-between; align-items: center;
-           border-top: 1px solid #ffffff22; padding-top: 14px; }
-  .label { position: absolute; right: 40px; text-align: left; width: 168px; }
-  .label b { display: block; font-size: 15px; letter-spacing: 3px; color: #f2f3f5; font-weight: 600; margin: 4px 0 5px; font-family: Bahn; }
-  .label span { color: #a3a8b0; letter-spacing: .04em; text-transform: none; font-size: 11.5px; }
-  svg.lead { position: absolute; inset: 0; overflow: visible; }
-  .reg { position: absolute; width: 14px; height: 14px; }
+  .mono { font-family: "Cascadia Mono", Consolas, monospace; font-size: 11.5px; letter-spacing: .16em; color: var(--dim); text-transform: uppercase; }
+  .abs { position: absolute; }
+  .rule { left: 64px; right: 64px; height: 1px; background: linear-gradient(90deg, transparent, var(--line) 10%, var(--line) 90%, transparent); }
+  .role { font-size: 19px; letter-spacing: 6px; font-variation-settings: "wght" 600; }
+  .line { font-size: 16px; line-height: 23px; color: var(--soft); letter-spacing: .4px; font-variation-settings: "wght" 300; }
+  .col b { display: block; font-size: 14px; letter-spacing: 3px; color: var(--ink); font-weight: 600; margin: 5px 0 6px; font-family: Bahn; }
+  .col span { color: var(--soft); letter-spacing: .04em; text-transform: none; }
+  .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #c8ff2e; box-shadow: 0 0 10px #c8ff2e; margin-right: 12px; vertical-align: 1px; }
+  .light .dot { background: #5d8f00; box-shadow: none; }
 </style>
 <script type="importmap">{ "imports": { "three": "/three/build/three.module.js", "three/addons/": "/three/examples/jsm/" } }</script>
 </head>
 <body>
 <div id="stage">
-  <canvas id="gl" width="1200" height="600"></canvas>
-  <div class="hud" id="hud">
-    <div class="mono tl">Specimen Nº 0973</div>
-    <div class="mono tr">github.com/yug0973</div>
-    <div class="rule"></div>
-    <div class="name">YUG</div>
-    <div class="role">FULL-STACK DEVELOPER</div>
-    <div class="line">Interfaces that feel fast.<br>Backends that never blink.</div>
-    <div class="status mono"><i class="dot" id="dot"></i><span style="color:#a3a8b0">Online</span>
-      <span>Now learning&nbsp;&nbsp;system design · machine learning</span></div>
-    <svg class="lead" id="lead"></svg>
-    <div class="label mono" style="top:150px"><span>01</span><b>FRONTEND</b><span>react · html · css · js</span></div>
-    <div class="label mono" style="top:282px"><span>02</span><b>BACKEND</b><span>node.js · java · python</span></div>
-    <div class="label mono" style="top:414px"><span>03</span><b>AI / ML</b><span>teaching both to think</span></div>
-    <div class="strip mono"><span style="color:#a3a8b0">Java / Python / Node.js / React / AI-ML</span><span id="clock">0973</span></div>
-  </div>
+  <canvas id="gl"></canvas>
+  <div class="mono abs" style="left:64px;top:44px">Specimen Nº 0973</div>
+  <div class="mono abs" style="right:64px;top:44px">github.com/yug0973</div>
+  <div class="rule abs" style="top:70px"></div>
+  <div class="mono abs" style="left:64px;top:88px"><i class="dot" id="dot"></i><span style="color:var(--soft)">Online</span>&nbsp;&nbsp;&nbsp; Now learning&nbsp; system design · machine learning</div>
+  <div class="rule abs" style="top:468px"></div>
+  <div class="abs" style="left:64px;top:492px"><div class="role">FULL-STACK DEVELOPER</div>
+    <div class="line" style="margin-top:12px">Interfaces that feel fast. Backends that never blink.</div></div>
+  <div class="mono abs col" style="left:640px;top:490px"><span>01</span><b>FRONTEND</b><span>react · html · css · js</span></div>
+  <div class="mono abs col" style="left:820px;top:490px"><span>02</span><b>BACKEND</b><span>node.js · java · python</span></div>
+  <div class="mono abs col" style="left:1000px;top:490px"><span>03</span><b>AI / ML</b><span>teaching both to think</span></div>
 </div>
 <script type="module">
 import * as THREE from "three";
@@ -56,76 +43,106 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+import { Reflector } from "three/addons/objects/Reflector.js";
+import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
+import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { makeRenderer, studioEnv, chromeMaterial, starGeometry, starfield } from "./chrome.js";
 
-const W = 1200, H = 600;
-const renderer = makeRenderer(document.getElementById("gl"), W, H);
+const light = new URLSearchParams(location.search).get("theme") === "light";
+if (light) document.getElementById("stage").classList.add("light");
+const W = 1200, H = 600, T = Math.PI * 2;
+const renderer = makeRenderer(document.getElementById("gl"), W, H, light ? 0.95 : 0.78);
 const scene = new THREE.Scene();
-scene.environment = studioEnv(renderer);
-const camera = new THREE.PerspectiveCamera(30, W / H, 0.1, 100);
-camera.position.set(0, 0.15, 11);
-camera.lookAt(0, 0, 0);
-const chrome = chromeMaterial();
+scene.environment = studioEnv(renderer, true, light);
+if (light) scene.background = new THREE.Color(0xe8e8e4);
+const camera = new THREE.PerspectiveCamera(28, W / H, 0.1, 200);
+const chrome = chromeMaterial(light ? { iridescence: 0.6 } : {});
+const stars = light ? null : starfield(scene, 973, 900, [70, 34], -24);
 
-const star = new THREE.Mesh(starGeometry(), chrome);
-const rig = new THREE.Group();
-rig.add(star);
-rig.position.set(1.25, 0.0, 0);
-const tilt = new THREE.Group(); rig.remove(star); tilt.add(star); rig.add(tilt);
-scene.add(rig);
+// ---- the word, extruded from the font's own outlines, then made liquid
+const svg = await (await fetch("type.svg")).text();
+const node = new DOMParser().parseFromString(svg, "image/svg+xml").getElementById("yug");
+const shapes = new SVGLoader().parse(`<svg xmlns="http://www.w3.org/2000/svg"><path d="${node.getAttribute("d")}"/></svg>`).paths
+  .flatMap((p) => SVGLoader.createShapes(p));
+const geo = new THREE.ExtrudeGeometry(shapes, { depth: 300, bevelEnabled: true, bevelThickness: 80, bevelSize: 50, bevelSegments: 14, curveSegments: 48 });
+const s = 5.3 / +node.dataset.width;
+geo.scale(s, -s, s);                       // SVG y points down
+geo.computeBoundingBox();
+const bb = geo.boundingBox;
+geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2);
+// Normals: the faces stay perfectly flat (a mirror), the bevels and sides are smoothed,
+// so the metal reads as one polished piece instead of a lattice of facets.
+{
+  const smooth = mergeVertices(geo.clone().deleteAttribute("normal").deleteAttribute("uv"), 1e-4);
+  smooth.computeVertexNormals();
+  const key = (x, y, z) => `${Math.round(x * 1e4)},${Math.round(y * 1e4)},${Math.round(z * 1e4)}`;
+  const sp = smooth.attributes.position, sn = smooth.attributes.normal, map = new Map();
+  for (let i = 0; i < sp.count; i++) map.set(key(sp.getX(i), sp.getY(i), sp.getZ(i)), i);
+  const p = geo.attributes.position, n = geo.attributes.normal;
+  const capEnd = geo.groups[0].start + geo.groups[0].count;   // group 0 holds the two faces
+  for (let i = capEnd; i < p.count; i++) {
+    const j = map.get(key(p.getX(i), p.getY(i), p.getZ(i)));
+    if (j !== undefined) n.setXYZ(i, sn.getX(j), sn.getY(j), sn.getZ(j));
+  }
+  n.needsUpdate = true;
+}
+const rest = geo.attributes.position.array.slice();
+const word = new THREE.Mesh(geo, chrome);
+word.rotation.x = -0.06;                   // tipped back, so the faces hold a sky gradient, not a white band
+scene.add(word);
+const wordW = bb.max.x - bb.min.x;
 
-// a thin chrome ring around it, and three drops of liquid metal riding it
+// ---- the floor: a black (or pale) mirror that fades toward you
+const mirror = new Reflector(new THREE.PlaneGeometry(120, 60), { textureWidth: 1800, textureHeight: 900, color: light ? 0xb9b9b4 : 0x3a3c40 });
+mirror.rotation.x = -Math.PI / 2;
+scene.add(mirror);
+const fade = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color(light ? 0xe8e8e4 : 0x000000) } },
+  vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
+  fragmentShader: `uniform vec3 uC; varying vec3 vW; void main(){ float d = length(vW.xz*vec2(.22,1.));
+    gl_FragColor = vec4(uC, mix(.42, 1., smoothstep(.6, 3.4, max(vW.z, 0.) + d*.15))); }`,
+}));
+fade.rotation.x = -Math.PI / 2; fade.position.y = 0.003;
+scene.add(fade);
+
+// ---- the star above the G, and a ring of liquid metal around the whole word
+const star = new THREE.Mesh(starGeometry(0.42, 0.11, 480, 50), chrome);
+scene.add(star);
 const ringTilt = new THREE.Group();
-ringTilt.rotation.set(1.28, 0.0, -0.28);
-ringTilt.position.copy(rig.position);
-const ring = new THREE.Mesh(new THREE.TorusGeometry(2.4, 0.016, 24, 400), chrome);
-ringTilt.add(ring);
-const drops = [0, 1, 2].map((k) => {
-  const m = new THREE.Mesh(new THREE.SphereGeometry(0.085 - k * 0.018, 64, 32), chrome);
-  ringTilt.add(m);
-  return m;
-});
+ringTilt.rotation.set(1.42, 0, -0.12);
+ringTilt.position.set(0, 0.85, 0);
+const R = wordW * 0.62;
+ringTilt.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.012, 16, 500), chrome));
+const drops = [0, 1, 2].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07 - k * 0.015, 48, 24), chrome); ringTilt.add(m); return m; });
 scene.add(ringTilt);
-
-window.__stars = starfield(scene);
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.2, 0.25, 0.96));
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), light ? 0.04 : 0.12, 0.25, 0.97));
 composer.addPass(new OutputPass());
 
-// ---- the leader lines from points on the star to the labels
-const lead = document.getElementById("lead");
-const anchors = [new THREE.Vector3(0.5, 0.55, 0.5), new THREE.Vector3(1.05, -0.12, 0.5), new THREE.Vector3(0.38, -0.75, 0.5)];
-const labelY = [178, 310, 442];
-function drawLeads() {
-  let html = "";
-  anchors.forEach((a, i) => {
-    const p = a.clone().applyMatrix4(rig.matrixWorld).project(camera);
-    const x = (p.x + 1) / 2 * W, y = (1 - p.y) / 2 * H;
-    const ex = 1016, ey = labelY[i];
-    html += `<circle cx="${x}" cy="${y}" r="2.4" fill="#fff"/><circle cx="${x}" cy="${y}" r="6.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width=".7"/>
-      <path d="M${x} ${y}L${ex - 22} ${ey}H${ex - 6}" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width=".8"/>`;
-  });
-  lead.innerHTML = html;
-}
+// ---- one loop; every motion closes on itself
+window.renderFrame = (ph) => {
+  const a = 0.16 * Math.sin(T * ph);
+  camera.position.set(Math.sin(a) * 11.4, 1.55 + 0.12 * Math.cos(T * ph), Math.cos(a) * 11.4);
+  camera.lookAt(0, 0.95, 0);
+  camera.setViewOffset(W, H, 0, 22, W, H);
 
-// ---- one loop. Every motion is a whole number of turns, so the last frame meets the first.
-window.renderFrame = (phase) => {               // phase in [0, 1)
-  const T = Math.PI * 2;
-  tilt.rotation.set(-0.38 + 0.07 * Math.sin(T * phase), 0.3 + 0.08 * Math.cos(T * phase), 0);
-  star.rotation.z = -phase * Math.PI / 2;      // a quarter turn: the star has four points, so this loops
-  rig.position.y = 0.05 + 0.06 * Math.sin(T * phase);
-  ring.rotation.z = phase * T * 0.25;           // a quarter turn; the ring is round, so this loops
-  drops.forEach((d, k) => {
-    const a = T * phase + k * 0.22;
-    d.position.set(Math.cos(a) * 2.4, Math.sin(a) * 2.4, 0);
-  });
-  window.__stars.uniforms.uPhase.value = phase;
-  rig.updateMatrixWorld(true);
+  // a swell of liquid metal rolls through the letters, left to right, once per loop
+  const span = wordW + 5, c = -span / 2 + span * ph;
+  const p = geo.attributes.position.array;
+  for (let i = 0; i < p.length; i += 3) {     // the letters swell in depth as it passes
+    const k = Math.exp(-(((rest[i] - c) / 0.5) ** 2));
+    p[i + 2] = rest[i + 2] * (1 + 0.6 * k);
+  }
+  geo.attributes.position.needsUpdate = true;
+
+  star.position.set(wordW / 2 + 0.2, 2.15 + 0.05 * Math.sin(T * ph), 0.2);
+  star.rotation.set(0.25, T * ph * 0.5, 0);           // half a turn: the star looks the same from behind
+  drops.forEach((d, k) => { const t = T * ph + k * 0.2; d.position.set(Math.cos(t) * R, Math.sin(t) * R, 0); });
+  if (stars) stars.uniforms.uPhase.value = ph;
   composer.render();
-  drawLeads();
-  document.getElementById("dot").style.opacity = 0.55 + 0.45 * Math.cos(T * phase * 3);
+  document.getElementById("dot").style.opacity = 0.55 + 0.45 * Math.cos(T * ph * 3);
   return true;
 };
 window.ready = true;
