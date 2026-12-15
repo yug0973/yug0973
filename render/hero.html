@@ -40,7 +40,6 @@ import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
-import { Reflector } from "three/addons/objects/Reflector.js";
 import { SVGLoader } from "three/addons/loaders/SVGLoader.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { makeRenderer, studioEnv, chromeMaterial, starGeometry, starfield } from "./chrome.js";
@@ -55,6 +54,8 @@ if (light) scene.background = new THREE.Color(0xe8e8e4);
 const camera = new THREE.PerspectiveCamera(23, W / H, 0.1, 200);
 const chrome = chromeMaterial(light ? { iridescence: 0.6 } : {});
 const stars = light ? null : starfield(scene, 973, 900, [70, 34], -24);
+const actors = new THREE.Group();          // everything that stands on the floor and shows in it
+scene.add(actors);
 
 // ---- the word, extruded from the font's own outlines, then made liquid
 const svg = await (await fetch("type.svg")).text();
@@ -86,13 +87,12 @@ geo.translate(-(bb.min.x + bb.max.x) / 2, -bb.min.y, -(bb.min.z + bb.max.z) / 2)
 const rest = geo.attributes.position.array.slice();
 const word = new THREE.Mesh(geo, chrome);
 word.rotation.x = -0.06;                   // tipped back, so the faces hold a sky gradient, not a white band
-scene.add(word);
+actors.add(word);
 const wordW = bb.max.x - bb.min.x;
 
-// ---- the floor: a black (or pale) mirror that fades toward you
-const mirror = new Reflector(new THREE.PlaneGeometry(120, 60), { textureWidth: 1800, textureHeight: 900, color: light ? 0xb9b9b4 : 0x3a3c40 });
-mirror.rotation.x = -Math.PI / 2;
-scene.add(mirror);
+// ---- the floor: a mirror that fades toward you. The reflection is the scene drawn again upside
+// down under a veil, not a Reflector: seen from below the chrome faces mirrored the dark ground,
+// so the letters' reflections came out as hollow outlines with cyan and magenta fringes.
 const fade = new THREE.Mesh(new THREE.PlaneGeometry(120, 60), new THREE.ShaderMaterial({
   transparent: true, depthWrite: false, uniforms: { uC: { value: new THREE.Color(light ? 0xe8e8e4 : 0x000000) } },
   vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }`,
@@ -104,14 +104,21 @@ scene.add(fade);
 
 // ---- the star above the G, and a ring of liquid metal around the whole word
 const star = new THREE.Mesh(starGeometry(0.34, 0.09, 480, 50), chrome);
-scene.add(star);
+actors.add(star);
 const ringTilt = new THREE.Group();
 ringTilt.rotation.set(1.42, 0, -0.12);
 ringTilt.position.set(0, 0.85, 0);
 const R = wordW * 0.62;
 ringTilt.add(new THREE.Mesh(new THREE.TorusGeometry(R, 0.012, 16, 500), chrome));
 const drops = [0, 1, 2].map((k) => { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07 - k * 0.015, 48, 24), chrome); ringTilt.add(m); return m; });
-scene.add(ringTilt);
+actors.add(ringTilt);
+const ghost = actors.clone();              // shares geometry and material, so the swell shows in it too
+ghost.scale.y = -1;
+scene.add(ghost);
+const real = [], copy = [];
+actors.traverse((o) => real.push(o));
+ghost.traverse((o) => copy.push(o));
+const pairs = real.slice(1).map((o, i) => [o, copy[i + 1]]);   // every object below the two roots
 
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
@@ -137,6 +144,7 @@ window.renderFrame = (ph) => {
   star.position.set(wordW / 2 + 0.3, 1.78 + 0.05 * Math.sin(T * ph), 0.2);
   star.rotation.set(0.25, T * ph * 0.5, 0);           // half a turn: the star looks the same from behind
   drops.forEach((d, k) => { const t = T * ph + k * 0.2; d.position.set(Math.cos(t) * R, Math.sin(t) * R, 0); });
+  for (const [a, b] of pairs) { b.position.copy(a.position); b.quaternion.copy(a.quaternion); b.scale.copy(a.scale); }
   if (stars) stars.uniforms.uPhase.value = ph;
   composer.render();
   document.getElementById("dot").style.opacity = 0.55 + 0.45 * Math.cos(T * ph * 3);
