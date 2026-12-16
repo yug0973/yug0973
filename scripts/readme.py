@@ -37,7 +37,7 @@ def card(asset, link, alt):
 
 
 def main():
-    hero = pic("hero", "YUG in liquid-chrome letters on a mirror, ringed by a band of metal. Full-stack developer, open to "
+    hero = pic("hero", "YUG in liquid-chrome letters, ringed by a band of metal. Full-stack developer, open to "
                        "software engineering internships. Frontend: React, Next.js, Tailwind, Three.js. Backend: Node.js, "
                        "Python, PostgreSQL, Kafka. AI and ML: LLM APIs, pandas, NumPy.")
     city = pic("city", "My contributions over the last year as a city of chrome pillars, one pillar per day and taller on busier "

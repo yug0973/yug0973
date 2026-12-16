@@ -1,6 +1,6 @@
 <div align="center">
 
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/hero-light.webp"/><img src="assets/hero.webp" width="100%" alt="YUG in liquid-chrome letters on a mirror, ringed by a band of metal. Full-stack developer, open to software engineering internships. Frontend: React, Next.js, Tailwind, Three.js. Backend: Node.js, Python, PostgreSQL, Kafka. AI and ML: LLM APIs, pandas, NumPy."/></picture>
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/hero-light.webp"/><img src="assets/hero.webp" width="100%" alt="YUG in liquid-chrome letters, ringed by a band of metal. Full-stack developer, open to software engineering internships. Frontend: React, Next.js, Tailwind, Three.js. Backend: Node.js, Python, PostgreSQL, Kafka. AI and ML: LLM APIs, pandas, NumPy."/></picture>
 
 **Final-year B.Tech CSE student, graduating in 2027.** I build full-stack web apps with React, Node.js and Python, and add LLM features where they help.<br/>
 My strongest project is [Analytics Engine](https://github.com/yug0973/analytics-engine): events flow through Kafka into PostgreSQL and Redis, and a React dashboard shows live metrics and alerts over WebSockets.<br/>
