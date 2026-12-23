@@ -72,15 +72,15 @@ def underline(x0, x1, y, colour):
                    [x0 + 2 + i * 5.5 for i in range(int((x1 - x0 - 2) / 5.5) + 1)])
 
 
-def project(title, text, top, limit):
+def project(title, text, top, limit, big=21, size=14, step=23):
     rows = wrap(text, limit)
 
     def draw(colour):
-        path, end = line(title, 0, top + 20, 21, "bold")
+        path, end = line(title, 0, top + 20, big, "bold")
         yield f'<path fill="{colour["ink"]}" d="{path}"/>' + underline(0, end, top + 30, colour["gold"])
         for i, row in enumerate(rows):
-            yield f'<path fill="{colour["soft"]}" d="{line(row, 0, top + 60 + i * 23, 14, "medium")[0]}"/>'
-    return top + 60 + (len(rows) - 1) * 23 + 12, draw
+            yield f'<path fill="{colour["soft"]}" d="{line(row, 0, top + 60 + i * step, size, "medium")[0]}"/>'
+    return top + 60 + (len(rows) - 1) * step + 12, draw
 
 
 for key, text in HEADINGS.items():
@@ -92,6 +92,9 @@ for key, (title, text) in PROJECTS.items():
                                       ("-small", 320, 8, 37)):
         height, draw = project(title, text, top, limit)
         write(f"about-{key}{suffix}", width, height, draw)
+    if beside:  # a slim column for medium windows
+        height, draw = project(title, text, 10, 20, 17.5, 13.5, 21)
+        write(f"about-{key}-mid", 166, height, draw)
 
 
 def live(colour):
