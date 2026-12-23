@@ -10,7 +10,7 @@ Final-year CSE student. I build full-stack web apps with React, Node.js and Pyth
 
 Events stream through Kafka into PostgreSQL and Redis, and a React dashboard shows live metrics and alerts.
 
-<a href="https://github.com/yug0973/sentinel"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/sentinel-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/sentinel-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/sentinel-dark.webp"><img align="left" src="assets/sentinel-light.webp" width="440" alt="A lighthouse above the clouds, its beam slowly turning."></picture></a>
+<a href="https://github.com/yug0973/sentinel"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/sentinel-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/sentinel-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/sentinel-dark.webp"><img align="left" src="assets/sentinel-light.webp" width="380" alt="A lighthouse above the clouds, its beam slowly turning."></picture></a>
 
 <br>
 
@@ -20,7 +20,7 @@ Watches websites and APIs, tells you when one goes down, and publishes a status 
 
 <br clear="both">
 
-<a href="https://github.com/Neverfinished005/autonomous-security-platform/pull/1"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/autosp-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/autosp-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/autosp-dark.webp"><img align="right" src="assets/autosp-light.webp" width="440" alt="A walled castle above the clouds, its gate slowly rising and falling."></picture></a>
+<a href="https://github.com/Neverfinished005/autonomous-security-platform/pull/1"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/autosp-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/autosp-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/autosp-dark.webp"><img align="right" src="assets/autosp-light.webp" width="380" alt="A walled castle above the clouds, its gate slowly rising and falling."></picture></a>
 
 <br>
 
@@ -30,7 +30,7 @@ A team security platform. I built its dashboard, GitHub sign-in and landing page
 
 <br clear="both">
 
-<a href="https://github.com/yug0973/SmartDemand"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/smartdemand-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/smartdemand-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/smartdemand-dark.webp"><img align="left" src="assets/smartdemand-light.webp" width="440" alt="A windmill turning on a hill above the clouds."></picture></a>
+<a href="https://github.com/yug0973/SmartDemand"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/smartdemand-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/smartdemand-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/smartdemand-dark.webp"><img align="left" src="assets/smartdemand-light.webp" width="380" alt="A windmill turning on a hill above the clouds."></picture></a>
 
 <br>
 
@@ -40,7 +40,7 @@ Forecasts demand from a sales CSV and splits it into a production plan.
 
 <br clear="both">
 
-<a href="https://github.com/yug0973/Expense-Tracker-App"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/expenses-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/expenses-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/expenses-dark.webp"><img align="right" src="assets/expenses-light.webp" width="440" alt="A treasure chest under a palm tree, with a coin spinning above it."></picture></a>
+<a href="https://github.com/yug0973/Expense-Tracker-App"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/expenses-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/expenses-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/expenses-dark.webp"><img align="right" src="assets/expenses-light.webp" width="380" alt="A treasure chest under a palm tree, with a coin spinning above it."></picture></a>
 
 <br>
 
