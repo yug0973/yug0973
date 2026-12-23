@@ -1,4 +1,6 @@
-"""Sets the README's words in the same typeface as the pictures, as crisp SVG outlines.
+"""Sets the README's words in Jersey 10, a pixel typeface, as crisp SVG outlines.
+
+    Sizes are multiples of 10 so every pixel of the letters stays square.
 
     pip install fonttools && python art/words.py
 """
@@ -10,9 +12,10 @@ from fontTools.ttLib import TTFont
 
 HERE = Path(__file__).resolve().parent
 ASSETS = HERE.parent / "assets"
-THEMES = {"dark": {"ink": "#f0f6fc", "soft": "#a9b6cc", "gold": "#ffd27a", "line": "#7486b0"},
+THEMES = {"dark": {"ink": "#f0f6fc", "soft": "#b7c4dc", "gold": "#ffd27a", "line": "#7486b0"},
           "light": {"ink": "#1f2328", "soft": "#4a5568", "gold": "#a85f0c", "line": "#7d8dad"}}
-FONTS = {w: TTFont(HERE / f) for w, f in (("bold", "font.ttf"), ("medium", "font-medium.ttf"))}
+FONT = TTFont(HERE / "pixel.ttf")
+GLYPHS, NAMES = FONT.getGlyphSet(), FONT.getBestCmap()
 WIDTH = {"": 680, "-small": 320}
 
 HEADINGS = {"projects": "Projects", "skills": "Skills", "commits": "Commits", "hello": "Say hello"}
@@ -25,24 +28,25 @@ PROJECTS = {
 }
 
 
-def line(text, x, y, size, weight):
+def line(text, x, y, size):
     """One line of text as an SVG outline, so it looks the same on every computer."""
-    font = FONTS[weight]
-    glyphs, names, scale = font.getGlyphSet(), font.getBestCmap(), size / font["head"].unitsPerEm
-    pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
+    scale = size / FONT["head"].unitsPerEm
+    pen = SVGPathPen(GLYPHS, ntos=lambda v: f"{v:.1f}".rstrip("0").rstrip("."))
     for letter in text:
-        glyph = glyphs[names[ord(letter)]]
+        glyph = GLYPHS[NAMES[ord(letter)]]
         glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, x, y)))
         x += glyph.width * scale
     return pen.getCommands(), x
 
 
-def wrap(text, limit):
+def wrap(text, width, size):
     rows = [""]
     for word in text.split():
-        if len(rows[-1]) + len(word) + 1 > limit and rows[-1]:
-            rows.append("")
-        rows[-1] = f"{rows[-1]} {word}".strip()
+        longer = f"{rows[-1]} {word}".strip()
+        if rows[-1] and line(longer, 0, 0, size)[1] > width:
+            rows.append(word)
+        else:
+            rows[-1] = longer
     return rows
 
 
@@ -53,53 +57,63 @@ def write(name, width, height, draw):
             f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">{body}</svg>\n')
 
 
+def squares(x0, x1, y, size, gap, colour, fade=False):
+    count = int((x1 - x0) / gap)
+    return "".join(f'<rect x="{x0 + i * gap:.0f}" y="{y}" width="{size}" height="{size}" fill="{colour}"'
+                   + (f' opacity="{1 - .75 * i / count:.2f}"' if fade else "") + "/>" for i in range(count))
+
+
 def heading(text, width):
-    """A gold title with a trail of dots to a star, like the links between the skills."""
+    """A gold title with a trail of pixels running to a pixel star."""
     def draw(colour):
-        path, end = line(text, 0, 30, 24, "bold")
-        yield f'<path fill="{colour["gold"]}" d="{path}"/>'
-        x, stop = end + 18, width - 26
-        count = int((stop - x) / 11)
-        for i in range(count):
-            yield f'<circle cx="{x + i * 11:.0f}" cy="23" r="1.5" fill="{colour["line"]}" opacity="{.95 - .65 * i / count:.2f}"/>'
-        star, _ = line("*", width - 17, 30.5, 26, "bold")
-        yield f'<path fill="{colour["gold"]}" d="{star}"/>'
+        path, end = line(text, 0, 33, 40)
+        yield f'<path fill="{colour["gold"]}" d="{path}"/>' + squares(end + 18, width - 34, 22, 4, 12, colour["line"], True)
+        star = ["...#...", "...#...", "..###..", "#######", "..###..", "...#...", "...#..."]
+        yield "".join(f'<rect x="{width - 27 + a * 3}" y="{13 + b * 3}" width="3" height="3" fill="{colour["gold"]}"/>'
+                      for b, row in enumerate(star) for a, dot in enumerate(row) if dot == "#")
     return draw
 
 
-def underline(x0, x1, y, colour):
-    return "".join(f'<circle cx="{x:.1f}" cy="{y}" r="1.1" fill="{colour}"/>' for x in
-                   [x0 + 2 + i * 5.5 for i in range(int((x1 - x0 - 2) / 5.5) + 1)])
-
-
-def project(title, text, top, limit, big=21, size=14, step=23):
-    rows = wrap(text, limit)
+def project(title, text, top, width, big=30):
+    rows = wrap(text, width, 20)
 
     def draw(colour):
-        path, end = line(title, 0, top + 20, big, "bold")
-        yield f'<path fill="{colour["ink"]}" d="{path}"/>' + underline(0, end, top + 30, colour["gold"])
+        path, end = line(title, 0, top + 24, big)
+        yield f'<path fill="{colour["ink"]}" d="{path}"/>' + squares(0, end, top + 32, 3, 6, colour["gold"])
         for i, row in enumerate(rows):
-            yield f'<path fill="{colour["soft"]}" d="{line(row, 0, top + 60 + i * step, size, "medium")[0]}"/>'
-    return top + 60 + (len(rows) - 1) * step + 12, draw
+            yield f'<path fill="{colour["soft"]}" d="{line(row, 0, top + 62 + i * 24, 20)[0]}"/>'
+    return top + 62 + (len(rows) - 1) * 24 + 12, draw
 
 
 for key, text in HEADINGS.items():
     for suffix, width in WIDTH.items():
-        write(f"title-{key}{suffix}", width, 44, heading(text, width))
+        write(f"title-{key}{suffix}", width, 46, heading(text, width))
 for key, (title, text) in PROJECTS.items():
     beside = key != "analytics"
-    for suffix, width, top, limit in (("", 270 if beside else 640, 48 if beside else 8, 32 if beside else 74),
-                                      ("-small", 320, 8, 37)):
-        height, draw = project(title, text, top, limit)
+    for suffix, width, top in (("", 270 if beside else 640, 44 if beside else 8), ("-small", 320, 8)):
+        height, draw = project(title, text, top, width)
         write(f"about-{key}{suffix}", width, height, draw)
     if beside:  # a slim column for medium windows
-        height, draw = project(title, text, 10, 20, 17.5, 13.5, 21)
+        height, draw = project(title, text, 10, 166)
         write(f"about-{key}-mid", 166, height, draw)
 
 
 def live(colour):
-    path, end = line("See it live", 0, 16, 14, "bold")
-    yield f'<path fill="{colour["gold"]}" d="{path}"/>' + underline(0, end, 24, colour["gold"])
+    path, end = line("See it live", 0, 17, 20)
+    yield f'<path fill="{colour["gold"]}" d="{path}"/>' + squares(0, end, 24, 3, 6, colour["gold"])
 
 
 write("live", 110, 34, live)
+
+
+def contact(word, address):
+    def draw(colour):
+        path, end = line(word, 0, 36, 50)
+        yield f'<path fill="{colour["gold"]}" d="{path}"/>'
+        path, end = line(address, 0, 68, 20)
+        yield f'<path fill="{colour["ink"]}" d="{path}"/>' + squares(0, end, 76, 3, 6, colour["gold"])
+    return draw
+
+
+write("email", 270, 90, contact("Email", "yugbrahmbhatt000@gmail.com"))
+write("linkedin", 270, 90, contact("LinkedIn", "yug-brahmbhatt"))

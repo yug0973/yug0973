@@ -2,7 +2,7 @@
 import math
 import random
 
-from type import PALETTE, canvas, font, mix, rgb, save
+from type import PALETTE, canvas, font, label as pixel, mix, rgb, save
 
 # name: (stars as x, y, label side), lines between stars. Boxes are 100 x 100.
 SKY = {
@@ -26,7 +26,7 @@ FRAMES, MS = 64, 110
 
 def draw(name, theme, width, height, boxes, px, title_px):
     colour, rng = PALETTE[theme], random.Random(11)
-    text, title, dot, star = font(px), font(title_px), font(round(px * .8)), font(round(px * 1.7))
+    text, title, dot, star = pixel(round(px * 1.5)), pixel(round(title_px * 1.65)), font(round(px * .8)), font(round(px * 1.7))
     dust = [(rng.randrange(width), rng.randrange(height), rng.choice("..·+"), rng.random()) for _ in range(width * height // 9000)]
     frames = []
     for f in range(FRAMES):

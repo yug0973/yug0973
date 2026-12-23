@@ -10,7 +10,7 @@ import sys
 import urllib.request
 from datetime import date
 
-from type import PALETTE, canvas, font, rgb, save
+from type import PALETTE, canvas, font, label, rgb, save
 
 QUERY = """query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{
 totalContributions weeks{contributionDays{date contributionLevel}}}}}}"""
@@ -51,7 +51,7 @@ def draw(data, name, theme, width, last, step, title_px, label_px, title):
     left = (width - len(weeks) * step) // 2
     top = title_px + label_px + 58
     height = top + 7 * step + 22
-    big, small, mark = font(title_px), font(label_px), font(round(step * .92))
+    big, small, mark = label(round(title_px * 1.5)), label(round(label_px * 1.4)), font(round(step * .92))
     frames = []
     for f in range(FRAMES):
         turn = 2 * math.pi * f / FRAMES

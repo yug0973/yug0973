@@ -29,6 +29,11 @@ def font(size):
     return ImageFont.truetype(FONT, size)
 
 
+def label(size):
+    """The pixel typeface used for every word a person reads."""
+    return ImageFont.truetype(str(HERE / "pixel.ttf"), size)
+
+
 def tidy(image):
     """Fewer transparency steps: the same look at a much smaller file size."""
     px = np.array(image)
