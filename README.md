@@ -1,24 +1,65 @@
-<div align="center">
+<picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/whale-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/whale-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/whale-dark.webp"><img src="assets/whale-light.webp" width="100%" alt="A humpback whale made entirely of typed characters, swimming slowly above a sea of clouds."></picture>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/hero-light.webp"/><img src="assets/hero.webp" width="100%" alt="YUG in liquid-chrome letters, ringed by a band of metal. Full-stack developer, open to software engineering internships. Frontend: React, Next.js, Tailwind, Three.js. Backend: Node.js, Python, PostgreSQL, Kafka. AI and ML: LLM APIs, pandas, NumPy."/></picture>
+Final-year CSE student. I build full-stack web apps with React, Node.js and Python. Open to internships.
 
-**Final-year B.Tech CSE student, graduating in 2027.** I build full-stack web apps with React, Node.js and Python, and add LLM features where they help.<br/>
-My strongest project is [Analytics Engine](https://github.com/yug0973/analytics-engine): events flow through Kafka into PostgreSQL and Redis, and a React dashboard shows live metrics and alerts over WebSockets.<br/>
-**Open to software engineering internships.** [Email](mailto:yugbrahmbhatt000@gmail.com) · [LinkedIn](https://www.linkedin.com/in/yug-brahmbhatt-b866bb285/)
+### Projects
 
-<a href="https://github.com/yug0973/analytics-engine"><picture><source media="(prefers-color-scheme: light)" srcset="assets/card-1-light.webp"/><img src="assets/card-1.webp" width="32%" alt="Analytics Engine, JavaScript: events go through Kafka into PostgreSQL and Redis, with live metrics and alerts over WebSockets."/></picture></a> <a href="https://github.com/yug0973/ai-mentor"><picture><source media="(prefers-color-scheme: light)" srcset="assets/card-2-light.webp"/><img src="assets/card-2.webp" width="32%" alt="AI Mentor, TypeScript and Python: an LLM interview finds your level, then builds a roadmap with weekly reviews and daily nudges."/></picture></a> <a href="https://github.com/Neverfinished005/autonomous-security-platform/pull/1"><picture><source media="(prefers-color-scheme: light)" srcset="assets/card-3-light.webp"/><img src="assets/card-3.webp" width="32%" alt="AUTOSP, TypeScript and Python: I built the platform's dashboard UI and GitHub sign-in in pull request 1, and its landing page."/></picture></a><br/>
-<a href="https://github.com/yug0973/SmartDemand"><picture><source media="(prefers-color-scheme: light)" srcset="assets/card-4-light.webp"/><img src="assets/card-4.webp" width="32%" alt="SmartDemand, TypeScript and Python: forecasts demand from a sales CSV with seasonal and festival factors, and plans production."/></picture></a> <a href="https://github.com/yug0973/Expense-Tracker-App"><picture><source media="(prefers-color-scheme: light)" srcset="assets/card-5-light.webp"/><img src="assets/card-5.webp" width="32%" alt="Expense Tracker, Dart and Flutter: an app that tracks expenses and savings, and works out what you can really spend."/></picture></a>
+<a href="https://github.com/yug0973/analytics-engine"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/analytics-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/analytics-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/analytics-dark.webp"><img src="assets/analytics-light.webp" width="100%" alt="A mountain rising out of the clouds, with waterfalls running down it."></picture></a>
 
-<br/>
+#### <a href="https://github.com/yug0973/analytics-engine">Analytics Engine</a>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/sheet-arsenal-light.svg"/><img src="assets/sheet-arsenal.svg" width="100%" alt="Skills, all used in my repos. Interface: HTML, CSS, JAVASCRIPT, TYPESCRIPT, REACT, NEXT.JS, TAILWIND. 3D + Mobile: THREE.JS, REACT THREE FIBER, FLUTTER, DART. System: NODE.JS, EXPRESS, PYTHON, FASTAPI, PRISMA, SOCKET.IO, KAFKA. Data + Ai: POSTGRESQL, REDIS, SQLITE, PANDAS, NUMPY, LLM APIS. Tooling: GIT, GITHUB ACTIONS, DOCKER, PLAYWRIGHT, VITE, VITEST."/></picture>
+Events stream through Kafka into PostgreSQL and Redis, and a React dashboard shows live metrics and alerts.
 
-<br/>
+<a href="https://github.com/yug0973/sentinel"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/sentinel-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/sentinel-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/sentinel-dark.webp"><img align="left" src="assets/sentinel-light.webp" width="440" alt="A lighthouse above the clouds, its beam slowly turning."></picture></a>
 
-<picture><source media="(prefers-color-scheme: light)" srcset="assets/city-light.webp"/><img src="assets/city.webp" width="100%" alt="My contributions over the last year as a city of chrome pillars, one pillar per day and taller on busier days, with the year's total. Rebuilt every day by a GitHub Action."/></picture>
+<br>
 
-<br/>
+#### <a href="https://github.com/yug0973/sentinel">Sentinel</a>
 
-<a href="mailto:yugbrahmbhatt000@gmail.com"><picture><source media="(prefers-color-scheme: light)" srcset="assets/btn-mail-light.webp"/><img src="assets/btn-mail.webp" width="49%" alt="Email me at yugbrahmbhatt000@gmail.com"/></picture></a> <a href="https://www.linkedin.com/in/yug-brahmbhatt-b866bb285/"><picture><source media="(prefers-color-scheme: light)" srcset="assets/btn-in-light.webp"/><img src="assets/btn-in.webp" width="49%" alt="Connect with me on LinkedIn"/></picture></a>
+Watches websites and APIs, tells you when one goes down, and publishes a status page.<br><a href="https://yug-sentinel.onrender.com/s/yug">See it live</a>
 
-</div>
+<br clear="both">
+
+<a href="https://github.com/Neverfinished005/autonomous-security-platform/pull/1"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/autosp-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/autosp-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/autosp-dark.webp"><img align="right" src="assets/autosp-light.webp" width="440" alt="A walled castle above the clouds, its gate slowly rising and falling."></picture></a>
+
+<br>
+
+#### <a href="https://github.com/Neverfinished005/autonomous-security-platform/pull/1">AUTOSP</a>
+
+A team security platform. I built its dashboard, GitHub sign-in and landing page.
+
+<br clear="both">
+
+<a href="https://github.com/yug0973/SmartDemand"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/smartdemand-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/smartdemand-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/smartdemand-dark.webp"><img align="left" src="assets/smartdemand-light.webp" width="440" alt="A windmill turning on a hill above the clouds."></picture></a>
+
+<br>
+
+#### <a href="https://github.com/yug0973/SmartDemand">SmartDemand</a>
+
+Forecasts demand from a sales CSV and splits it into a production plan.
+
+<br clear="both">
+
+<a href="https://github.com/yug0973/Expense-Tracker-App"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/expenses-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/expenses-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/expenses-dark.webp"><img align="right" src="assets/expenses-light.webp" width="440" alt="A treasure chest under a palm tree, with a coin spinning above it."></picture></a>
+
+<br>
+
+#### <a href="https://github.com/yug0973/Expense-Tracker-App">Expense Tracker</a>
+
+A Flutter app that works out how much you can really spend today.
+
+<br clear="both">
+
+
+### Skills
+
+<picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/skills-small-dark.png"><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/skills-small-light.png"><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/skills-small-dark.webp"><source media="(max-width: 600px)" srcset="assets/skills-small-light.webp"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/skills-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/skills-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/skills-dark.webp"><img src="assets/skills-light.webp" width="100%" alt="Skills drawn as constellations. Interface: HTML, CSS, JavaScript, TypeScript, React, Next.js, Tailwind. Systems: Node.js, Express, Python, FastAPI, Prisma, Socket.IO, Kafka. Data and AI: PostgreSQL, Redis, SQLite, pandas, NumPy, LLM APIs. 3D and mobile: Three.js, React Three Fiber, Flutter, Dart. Tooling: Git, GitHub Actions, Docker, Playwright, Vite, Vitest."></picture>
+
+### Commits
+
+<picture><source media="(max-width: 600px) and (prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/calendar-small-dark.png"><source media="(max-width: 600px) and (prefers-reduced-motion: reduce)" srcset="assets/calendar-small-light.png"><source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="assets/calendar-small-dark.webp"><source media="(max-width: 600px)" srcset="assets/calendar-small-light.webp"><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/calendar-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/calendar-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/calendar-dark.webp"><img src="assets/calendar-light.webp" width="100%" alt="My contributions over the last year. Each character is one day, and busier days ride higher on a slow swell."></picture>
+
+### Say hello
+
+<a href="mailto:yugbrahmbhatt000@gmail.com"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/email-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/email-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/email-dark.webp"><img src="assets/email-light.webp" width="49%" alt="Email: yugbrahmbhatt000@gmail.com"></picture></a>
+<a href="https://www.linkedin.com/in/yug-brahmbhatt-b866bb285/"><picture><source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/linkedin-dark.png"><source media="(prefers-reduced-motion: reduce)" srcset="assets/linkedin-light.png"><source media="(prefers-color-scheme: dark)" srcset="assets/linkedin-dark.webp"><img src="assets/linkedin-light.webp" width="49%" alt="LinkedIn: yug-brahmbhatt"></picture></a>
